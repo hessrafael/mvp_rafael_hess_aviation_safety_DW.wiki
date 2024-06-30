@@ -81,12 +81,75 @@ Falando de infraestrutura, vamos utilizar a solução Databricks Community para 
 
 Falando agora de dados, vimos na seção de Coletas que eles possuem um certo nível de sujeira que precisamos tratar. Assim, vamos trabalhar numa estrutura de 3 camadas de Dados: Bronze, Silver e Gold.
 
+A cada camada, a qualidade dos dados aumenta. A seguir apresentamos um diagrama de como essas camadas se relacionam:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1f7cc96a-13e2-488f-a02e-fb036d8c3326)
+
+
 Cada camada possui um banco de dados segregado, assim temos: bronze_database, silver_database e gold_database.
 
 ### Camada Bronze
 Na camada Bronze é onde armazenamos os dados "as-is", ou seja, não realizamos nenhum tipo de transformação, apenas pegamos os dados crus oriundos dos CSVs e salvamos no formato Delta na Nuvem. Trazer os dados crus para a nuvem permite que as análises e transformações posteriores no pipeline sejam feitas de maneira mais rápida, podendo utilizar tecnologias e frameworks de processamento paralelo como PySpark.
 
-Como temos 3 CSVs como origem de dados, teremos 3 tabelas dentro do bronze_database: 
+Como temos 3 CSVs como origem de dados, teremos 3 tabelas dentro do bronze_database: bronze_accidents, bronze_aircrafts e bronze_countries.
+
+Todos as atributos das tabelas são do tipo "String", dado que não há nenhum tipo de tratamento após a importação dos CSVs. A qualidade dos dados é baixa nesta camada e não há nenhum valor máximo ou mínimo esperado para os dados.
+
+A seguir apresentamos o catalogo de dados de cada uma das tabelas (basicamente os mesmos atributos presentes no CSV, porém com os nomes sanitizados para fins de compatilibidade)
+
+bronze_accidents:
+
+| Coluna             | Tipo de Dado | Comentário |
+|----------------------|-----------|---------|
+| index                | string    | Valor único por acidente aéreo na base    |
+| date                 | string    | Data de ocorrência do acidente aéreo    |
+| time                 | string    | Horário de ocorrência do acidente aéreo    |
+| type                 | string    | O modelo da aeronave    |
+| owner_operator       | string    | O dono ou operador da aeronave    |
+| registration         | string    | O código de registro da aeronave    |
+| msn                  | string    | O código de série do fabricante    |
+| year_of_manufacture  | string    | O ano de manufatura da aeronave    |
+| engine_model         | string    | O modelo do motor    |
+| total_airframe_hrs   | string    | A quantidade de horas de voo da aeronave    |
+| cycles               | string    | O número de voos da aeronave    |
+| fatalities           | string    | O número de vítimas que estavam na aeronave    |
+| other_fatalities     | string    | O número de vítimas que não estavam na aeronave    |
+| aircraft_damage      | string    | O dano ocorrido na aeronave    |
+| category             | string    | A categoria do acidente    |
+| location             | string    | O local onde ocorreu o acidente    |
+| phase                | string    | A fase de voo quando ocorreu o acidente    |
+| nature               | string    | A natureza do voo    |
+| departure_airport    | string    | O aeroporto de partida    |
+| destination_airport  | string    | O aeroporto de destino    |
+| investigating_agency | string    | A agencia encarregada pela investigação    |
+| confidence_rating    | string    | O índice de confiança das informações    |
+| type_code            | string    | O código do modelo da aeronave    |
+
+bronze_aircrafts
+| Coluna             | Tipo de Dado | Comentário |
+|----------------------|-----------|---------|
+| aircraft_name        | string    | O nome do modelo da aeronave    |
+| aircraft_code        | string    | O código do modelo de uma aeronave    |
+| year_of_first_flight | string    | O ano do primeiro voo deste modelo de aeronave    |
+| manufacturer_country | string    | O país ou região que fabrica esta aeronave    |
+
+bronze_countries
+| Coluna     | Tipo de Dado | Comentário |
+|--------------|-----------|---------|
+| country_name | string    | O nome do país ou região do mundo    |
+| country_code | string    | O código do país ou região do mundo    |
+
+### Camada Silver
+Na camada Silver, realizamos a limpeza dos dados da camada Bronze. Esta etapa apresenta uma etapa de "limpeza pesada" dos dados. É nela onde tratamos os valores faltantes, configuramos o tipo de dado adequado, filtramos e eventualmente aumentamos. No entanto, ainda preservamos a estrutura da camada Bronze. Ou seja, se temos 3 tabelas na camada Bronze, teremos 3 tabelas na camada Silver
+
+## Carga
+
+### Camada Bronze
+
+Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1377360d-05f1-4e04-8710-326d29c028df)
+
+Na interface do Databricks podemos ver uma amostra dos dados de bronze_aircrafts:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efcf52ab-f53f-4723-933b-01a7e65ed40b)
 
 
 
