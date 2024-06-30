@@ -94,7 +94,21 @@ Como temos 3 CSVs como origem de dados, teremos 3 tabelas dentro do bronze_datab
 
 Todos as atributos das tabelas são do tipo "String", dado que não há nenhum tipo de tratamento após a importação dos CSVs. A qualidade dos dados é baixa nesta camada e não há nenhum valor máximo ou mínimo esperado para os dados.
 
-A seguir apresentamos o catalogo de dados de cada uma das tabelas (basicamente os mesmos atributos presentes no CSV, porém com os nomes sanitizados para fins de compatilibidade)
+A seguir apresentamos o **Catálogo de Dados** de cada uma das tabelas (basicamente os mesmos atributos presentes no CSV, porém com os nomes sanitizados para fins de compatilibidade). Nesta etapa não há valor mínimo ou máximo esperado.
+
+bronze_countries
+| Coluna     | Tipo de Dado | Comentário |
+|--------------|-----------|---------|
+| country_name | string    | O nome do país ou região do mundo    |
+| country_code | string    | O código do país ou região do mundo    |
+
+bronze_aircrafts
+| Coluna             | Tipo de Dado | Comentário |
+|----------------------|-----------|---------|
+| aircraft_name        | string    | O nome do modelo da aeronave    |
+| aircraft_code        | string    | O código do modelo de uma aeronave    |
+| year_of_first_flight | string    | O ano do primeiro voo deste modelo de aeronave    |
+| manufacturer_country | string    | O país ou região que fabrica esta aeronave    |
 
 bronze_accidents:
 
@@ -124,33 +138,157 @@ bronze_accidents:
 | confidence_rating    | string    | O índice de confiança das informações    |
 | type_code            | string    | O código do modelo da aeronave    |
 
-bronze_aircrafts
-| Coluna             | Tipo de Dado | Comentário |
-|----------------------|-----------|---------|
-| aircraft_name        | string    | O nome do modelo da aeronave    |
-| aircraft_code        | string    | O código do modelo de uma aeronave    |
-| year_of_first_flight | string    | O ano do primeiro voo deste modelo de aeronave    |
-| manufacturer_country | string    | O país ou região que fabrica esta aeronave    |
 
-bronze_countries
-| Coluna     | Tipo de Dado | Comentário |
-|--------------|-----------|---------|
-| country_name | string    | O nome do país ou região do mundo    |
-| country_code | string    | O código do país ou região do mundo    |
+
+
 
 ### Camada Silver
-Na camada Silver, realizamos a limpeza dos dados da camada Bronze. Esta etapa apresenta uma etapa de "limpeza pesada" dos dados. É nela onde tratamos os valores faltantes, configuramos o tipo de dado adequado, filtramos e eventualmente aumentamos. No entanto, ainda preservamos a estrutura da camada Bronze. Ou seja, se temos 3 tabelas na camada Bronze, teremos 3 tabelas na camada Silver
+Na camada Silver, realizamos a limpeza dos dados da camada Bronze. Esta etapa apresenta uma etapa de "limpeza pesada" dos dados. É nela onde tratamos os valores faltantes, configuramos o tipo de dado adequado, filtramos e eventualmente aumentamos. No entanto, ainda preservamos a estrutura da camada Bronze. Ou seja, se temos 3 tabelas na camada Bronze, teremos 3 tabelas na camada Silver: silver_accidents, silver_aircrafts e silver_countries.
+
+As etapas de transformação realizadas serão apresentadas posteriormente na seção "Carga", mas a seguir apresentamos os **Catalogos de Dados** da camada Silver
+
+silver_countries
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| country_name | string    | O nome do país ou região do mundo    ||
+| country_code | string    | O código do país ou região do mundo    ||
+
+silver_aircrafts
+| Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
+|----------------------|-----------|---------|-------|-------|
+| aircraft_name        | string    | O nome do modelo da aeronave    |||
+| aircraft_code        | string    | O código do modelo de uma aeronave    |||
+| year_of_first_flight | int    | O ano do primeiro voo deste modelo de aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro   | 1903 | 2024 |
+| manufacturer_country | string    | O país ou região que fabrica esta aeronave, valor deve estar dentre os valores de country_code de silver_countries |||
+
+silver_accidents:
+| Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
+|--------------------------|-----------|---------|--------|---------|
+| index                    | int       | Valor único por acidente aéreo na base    |||
+| date                     | date      | Data de ocorrência do acidente aéreo    |2023-01-01|2024-12-31|
+| time                     | string    | Horário de ocorrência do acidente aéreo no formato hhmm    | 0000 |2359|
+| aircraft_type            | string    | O modelo da aeronave    |||
+| owner_operator           | string    | O dono ou operador da aeronave    |||
+| registration             | string    | O código de registro da aeronave    |||
+| msn                      | string    | O código de série do fabricante    |||
+| year_of_manufacture      | int       | O ano de manufatura da aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro   | 1903 | 2024|
+| engine_model             | string    | O modelo do motor    |||
+| total_airframe_hrs       | int       | A quantidade de horas de voo da aeronave    |0||
+| cycles                   | int       | O número de voos da aeronave    |0||
+| other_fatalities         | int       | O número de vítimas que não estavam na aeronave    |0||
+| aircraft_damage          | string    | O dano ocorrido na aeronave    |||
+| category                 | string    | A categoria do acidente    |||
+| approx_location          | string    | O local aproximado onde ocorreu o acidente    |||
+| phase                    | string    | A fase de voo quando ocorreu o acidente    |||
+| nature                   | string    | A natureza do voo    |||
+| departure_airport        | string    | O nome do aeroporto de partida    |||
+| destination_airport      | string    | O nome do aeroporto de chegada    |||
+| investigating_agency     | string    | A agencia encarregada pela investigação    |||
+| confidence_rating        | string    | O índice de confiança das informações    |||
+| aircraft_type_code       | string    | O código do modelo da aeronave, deve ser um valor entre os possíveis de aircraft_code da tabela silver_aircrafts    |||
+| weekday                  | string    | O dia da semana que ocorreu o acidente, em inglês [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]  |Monday|Sunday|
+| nb_fatalities            | int       | O número de vítimas que estavam na aeronave    |0||
+| nb_occupants             | int       | O número de ocupantes da aeronave    |0||
+| country_or_region        | string    | O país ou região onde ocorreu o acidente, valor deve estar entre os possíveis de country_name da tabela silver_countries    |||
+| departure_airport_IATA   | string    | O código IATA do aeroporto de origem, deve ter 3 caracteres    |||
+| departure_airport_ICAO   | string    | O código ICAO do aeroporto de origem, deve ter 4 caracteres    |||
+| destination_airport_IATA | string    | O código IATA do aeroporto de destino, deve ter 3 caracteres    |||
+| destination_airport_ICAO | string    | O código ICAO do aeroporto de destino, deve ter 4 caracteres    |||
+
+### Camada Gold
+É na camada Gold onde as análises de negócio são realizadas. No presente projeto, visando a facilidade e velocidade das consultas, adotou-se uma modelagem do tipo Estrela.
+
+Nesta modelagem, cada fato é modelado como uma tabela de fato. E cada dimensão é modelado como uma tabela de dimensão, que se liga diretamente na tabela fato.
+
+No presente caso, com base nas perguntas que queremos responder apresentadas na seção "Objetivo", nosso fato de interesse são os acidentes, com as dimensões sendo as aeronaves, a data, o tempo, os aeroportos e os países. 
+
+Temos então 5 tabelas dimensão e uma tabela fato. O esquema da modelagem é apresentado a seguir:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2aa846bf-c469-4446-8267-084118ff14d8)
+_Por diferenças entre a ferramenta GenMyModel e o PySpark, leia-se 'string' onde está escrito 'varchar(0)' na imagem acima_
+
+Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
+
+gold_countries_dim
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| country_name | string    | O nome do país ou região do mundo    ||
+| country_code | string    | O código do país ou região do mundo    ||
+
+gold_aircraft_type_dim
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| aircraft_type                 | string    | O modelo da aeronave    |||
+| owner_operator                | string    | O dono ou operador da aeronave    |||
+| registration                  | string    | O código de registro da aeronave    |||
+| msn                           | string    | O código de série do fabricante    |||
+| year_of_manufacture           | int       | O ano de manufatura da aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro    |1903|2024|
+| engine_model                  | string    | O modelo do motor    |||
+| total_airframe_hours          | int       | A quantidade de horas de voo da aeronave    |0||
+| cycles                        | int       | O número de voos da aeronave    |0||
+| manufacturer_country_name     | string    | O país ou região de manufatura do avião, valor deve estar entre os possíveis de country_name da tabela gold_countries_dim    |||
+| year_of_first_flight_of_model | int       | O ano do primeiro voo deste modelo de aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro    |1903|2024|
+| aircraft_id                   | string    | Chave primária surrogate do tipo UUID para identificar uma aeronave única    |||
+
+gold_airport_dim
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| airport_name           | string    | O nome do aeroporto    |||
+| airport_ICAO_code      | string    | O código ICAO do aeroporto, deve ter 4 caracteres    |||
+| airport_IATA_code      | string    | O código IATA do aeroporto, deve ter 3 caracteres    |||
+
+gold_data_dim
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| date_id  | string    | Identificador único da data    |20230101|20241231|
+| year     | int       | O ano da data    |2023|2024|
+| month    | int       | O mês da data    |1|12|
+| day      | int       | O dia da data    |1|31|
+| weekday  | string    | O dia da semana, em inglês [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]   |Monday|Sunday|
+
+gold_time_dim
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| time_id  | string    | Identificador único do tempo    |0000|2359|
+| hour     | int    | A hora do tempo    |0|23|
+| minute   | int    | O minuto do tempo    |0|59|
+
+gold_accidents_fact
+| Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
+|--------------|-----------|---------|-------|------|
+| index                    | int       | Valor único por acidente aéreo na base    |||
+| other_fatalities         | int       | O número de vítimas que não estavam na aeronave    |0||
+| aircraft_damage          | string    | O dano ocorrido na aeronave no acidente    |||
+| category                 | string    | A categoria do acidente    |||
+| approx_location          | string    | A localização aproximada de onde ocorreu o acidente    |||
+| phase                    | string    | A fase de voo quando ocorreu o acidente    |||
+| nature                   | string    | A natureza do voo    |||
+| departure_airport_ICAO   | string    | Codigo ICAO do aeroporto de origem - FK apontando para a tabela gold_airport_dim      |||
+| departure_airport_IATA   | string    | Codigo IATA do aeroporto de origem - FK apontando para a tabela gold_airport_dim      |||
+| destination_airport_ICAO | string    | Codigo ICAO do aeroporto de destino - FK apontando para a tabela gold_airport_dim      |||
+| destination_airport_IATA | string    | Codigo IATA do aeroporto de destiono - FK apontando para a tabela gold_airport_dim     |||
+| nb_fatalities            | int       | O número de vítimas que estavam na aeronave    |0||
+| nb_occupants             | int       | O número de ocupantes da aeronave    |0||
+| country_code             | string    | Identificador do país ou região de onde ocorreu o acidente - FK apontando para a tabela gold_countries_dim    |||
+| investigation_agency     | string    | A agencia encarregada pela investigação    |||
+| confidence_rating        | string    | O índice de confiança das informações    |||
+| date_id                  | string    | Identificador da data do acidente - FK apontando para a tabela gold_data_dim    |20230101|20241231|
+| time_id                  | string    | Identificador do horário do acidente - FK apontando para a tabela gold_time_dim    |0000|2359|
+| aircraft_id              | string    | Identificador da aeronave do acidente - FK apontando para a tabela gold_aircraft_type_dim    |||
 
 ## Carga
 
 ### Camada Bronze
 
-Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents:
-![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1377360d-05f1-4e04-8710-326d29c028df)
+Na interface do Databricks podemos ver uma amostra dos dados de bronze_countries:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/fee1caca-af17-4b94-956d-09bbc7783541)
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_aircrafts:
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efcf52ab-f53f-4723-933b-01a7e65ed40b)
 
+
+Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1377360d-05f1-4e04-8710-326d29c028df)
 
 
 
