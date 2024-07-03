@@ -74,7 +74,7 @@ Nas imagens a seguir, podemos ver que os dados extraídos via scraping estão be
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/bc9a549c-80a4-4d3c-80b4-623569b24e65)
 _Captura de tela mostrando o arquivo accidents_data.csv_
 
-## Modelagem de Dados e do Problema
+## Modelagem de Dados e do Problema e Catalogo de Dados por Camada
 Uma vez apresentado o problema e os arquivos de origem, vamos falar um pouco sobre a modelagem.
 
 Falando de infraestrutura, vamos utilizar a solução Databricks Community para realizar as operações em Nuvem. Esta solução permite a criação gratuita de clusters simples com 15GB de RAM. Vamos utilizar PySpark, Delta Tables e SQL para realizar as análises.
@@ -277,6 +277,45 @@ gold_accidents_fact
 | aircraft_id              | string    | Identificador da aeronave do acidente - FK apontando para a tabela gold_aircraft_type_dim    |||
 
 ## Carga
+Uma vez apresentada a modelagem de dados e do problema, bem como o catalogo dos dados, vamos falar agora sobre como deu-se a carga dos dados e o pipeline de ETL.
+
+Para a implementação da solução em nuvem foi utilizada a solução gratuita Databricks Community, que possui algumas limitações, como a impossibilidade de criação de pipelines de maneira "gráfica". Para contornar essa limitação, utilizamos notebooks que realizam a chamada de outros notebooks para simular um pipeline.
+### Estrutura básica do Pipeline ETL
+
+A estrutura montada é apresentada a seguir. Cada camada apresenta um conjunto de notebooks em que cada um realiza uma determinada função. Ao final, cada camada apresenta um notebook que executa todos os demais notebooks na ordem. Abaixo, apresentamos o exemplo da camada Silver:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/8324689a-9e80-4584-ab8d-50ab3e17ea1b)
+Esta camada é composta de 3 notebooks que executam as transformações da camada Silver, além de um notebook com funções compartilhadas entre os 3 notebooks (shared_silver_functions) e de um notebooks que representa o pipeline da camada Silver, o silver_pipeline.
+
+Abaixo, apresentamos a título de exemplo, a estrutura do silver_pipeline para mostrar que ele executa todos os notebooks da camada Silver de maneira sequencial.
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2840ef38-04cd-4586-8e7a-b581bea13b1f)
+
+O mesmo racional é seguido nas demais camadas, cada uma apresentando um pipeline que executa os seus notebooks. Ao final, temos também o notebook full_pipeline, que executa os pipelines bronze, silver e gold, respectivamente. Abaixo apresentamos um exemplo deste notebook.
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/68ed3808-41a0-45d4-86f1-0ea810c9dd0e)
+
+Assim, a estrutura final dos pipelines é a seguinte:
+
+```
+├── full_pipeline
+│   ├── gold_pipeline
+|   |   ├── build_date_dim
+|   |   ├── build_time_dim
+|   |   ├── build_country_dim
+|   |   ├── build_airport_dim
+|   |   ├── build_aircraft_type_dim
+│   │   └── build_accidents_fact
+│   ├── silver_pipeline
+|   |   ├── clean_bronze_data_countries
+|   |   ├── clean_bronze_data_aircrafts
+|   |   └── clean_bronze_data_accidents 
+│   └── bronze_pipeline
+│       └── ingest_bronze_data
+
+```
+De modo que podemos executar o notebook full_pipeline ao invés de executar notebook a notebook manualmente.
+
+A seguir, vamos passar notebook a notebook de cada camada explicando quais foram as entradas e transformações realizadas. Os notebooks citados estão disponíveis para consulta diretamente na raiz do presente repositório.
 
 ### Camada Bronze
 
