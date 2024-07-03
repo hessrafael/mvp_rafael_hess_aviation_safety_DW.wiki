@@ -319,15 +319,57 @@ A seguir, vamos passar notebook a notebook de cada camada explicando quais foram
 
 ### Camada Bronze
 
+A estrutura de arquivos da camada Bronze é apresentada a seguir
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ecd8d518-333e-4c52-aa9a-6a80f41ede71)
+
+
+o arquivo bronze_pipeline chama o único notebook da camada Bronze, que é responsável por importar os 3 CSVs do drive (arquivos presentes [aqui](https://drive.google.com/drive/u/1/folders/1oI54T9iTgmrHUMdUjaBo9SPe1VtoVbfS)) e salva-los em uma delta table, sem realizar nenhuma transformação
+
+Primeiro definimos funções para realizar o import dos dados
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/83afc996-88da-4845-b052-ceb53aa77262)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3ed80055-1f35-4f62-b415-e95870293d18)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/bdc3b919-437f-4ec6-9cf3-5be9e8f182d9)
+
+Depois chamamos a função process_data em cada um dos 3 arquivos CSV e verificamos que eles foram inseridos em tabelas Delta:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b8f6994b-2096-42d8-9ae0-bfcd62246ac9)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0ac36d83-7350-46d0-85ef-8ccf3b20259a)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/144015c7-8a13-45d5-95c0-5ced654bb4c2)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2059f3f0-3e87-4b99-8309-bde643f32a47)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/d3a8da43-5ff0-4dfe-8ea9-f9639bbaea7f)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/24cfe985-3110-4f33-8a68-64b6f8acc367)
+
+
+
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_countries:
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/fee1caca-af17-4b94-956d-09bbc7783541)
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_aircrafts:
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efcf52ab-f53f-4723-933b-01a7e65ed40b)
 
-
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents:
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1377360d-05f1-4e04-8710-326d29c028df)
+
+### Camada Silver
+A camada Silver é responsável por ler os dados da bronze_database e sanitiza-los. Não há realização de junções, é realizada apenas a limpeza das tabelas bronze_accidents, bronze_countries e bronze_aircrafts que, ao final do processo, tem seus dados sanitizados salvos na silver_database nas tabelas silver_accidentes, silver_countries e silver_aircrafts, respectivamente. A seguir, vamos acompanhar cada uma das etapas desse pipeline.
+
+Começamos pelo primeiro notebook, clean_bronze_data_countries, cujo objetivo é limpar a tabela bronze_countries.
+
+1. Importando funções de uso comum e inicializando a sessão spark
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/79488ecd-eece-497b-8308-9d233e27f872)
+
+2. Realizando processamento para limpeza dos dados de países
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/25522723-54aa-4919-b899-1f442fdb5599)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/78331cf2-af47-4c2f-85bc-c9242f18bb8b)
+
+3. Avaliando a qualidade dos dados
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_silver_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se não há a presença de valores nulos em nenhum dos dois atributos da tabela
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efc12ea6-310f-4b8d-bf94-488bdc025f5a)
+
+4. Registrando dados no banco
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/36a2c222-f664-4cb9-990f-2fbabcb94fd1)
+
+
 
 
 
