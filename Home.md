@@ -587,13 +587,163 @@ A seguir, vamos acompanhar cada uma das etapas desse pipeline.
 
 Antes disso, vamos apresentar o notebook shared_gold_functions, que define funções compartilhadas entre os notebooks dessa camada, em especial as funções de teste para garantir a qualidade dos dados
 
-#### Shared Gold
+#### Notebook Shared Gold
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b3697940-5187-4e88-967f-89b3c6ff5acf)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6e92be07-9905-4b88-845a-772852b96645)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3920bb8f-1e3d-4272-8ab5-1e183de4b4d7)
 
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_date_dim**, cujo objetivo é construir a dimensão da data
+#### Construindo tabela date_dim
+
+Apresentadas as funções compartilhadas, vamos para o primeiro notebook, **build_date_dim**, cujo objetivo é construir a dimensão da data
+
+1. Importando funções de uso comum, inicializando a sessão spark e definindo o schema da tabela final
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/78acc765-226c-4fa2-b097-466f2595fe77)
+
+
+2. Realizando processamento para criação da dimensão
+
+Esta dimensão busca atribuir um id único para cada tupla dia <> mês <> ano. Para isso, criamos uma sequência de datas indo de 01/01/2023 até 31/12/2024 e depois separamos os valores de dia, mês e ano em suas respectivas colunas
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f0b3fdf5-e1c3-46b1-bd2a-4ea2b2d10fbc)
+
+Dataframe com sequência de datas:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/43dcbc9a-1309-42ba-98d7-7c04d1fd5246)
+
+Dataframe no schema final:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/869d746d-1d5a-4669-a2cb-f76c2e80c4f3)
+
+
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  Não há nulos em date_id
+- A menor data é 20230101
+- A maior data é 20241231
+- Os meses vão de 1 a 12
+- Os dias vão de 1 a 31
+- Os anos vão de 2023 a 2024
+- Os valores de weekday estão entre os valores aceitos
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/be23829e-5e02-4085-96f5-21ddf68413ed)
+
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e7c86157-b1d1-43a9-b0f1-cb3bed03e551)
+
+
+#### Construindo tabela time_dim
+
+Vamos apresentar o notebook **build_time_dim**, cujo objetivo é construir a dimensão do tempo
+
+1. Importando funções de uso comum, inicializando a sessão spark e definindo o schema da tabela final
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f6455128-af65-476b-9b94-115642cc96e0)
+
+2. Realizando processamento para criação da dimensão
+
+Esta dimensão busca atribuir um id único para cada tupla hora <> minuto. Para isso, criamos uma combinação das 24h de um dia com os 60 minutos de uma hora
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/8fbf24ff-f00b-44d1-960b-33fcfb7bd601)
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+- Não há nulos em time_id
+- A menor data é 0000
+- A maior data é 2359
+- As horas vão de 0 a 23
+- Os minutos vão de 0 a 59
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1f1f2119-a1ef-48d6-be30-556f0e1e715a)
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/fc06df58-55c0-4908-879c-562d6c3d05bc)
+
+
+#### Construindo tabela country_dim
+
+Vamos apresentar o notebook **build_country_dim**, cujo objetivo é construir a dimensão do país ou região
+
+1. Importando funções de uso comum, inicializando a sessão spark, definindo o schema da tabela final e importando dados silver
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e1c59bc7-37f2-44dc-a255-46efd3d0aff4)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e1c020c2-673c-4af1-aeab-9d6d5d627baf)
+
+
+
+2. Realizando processamento para limpeza dos dados de países
+
+O processamento desta tabela é relativamente simples, dado que os dados da dimensão são praticamente os mesmos da camada Silver. O que precisamos garantir é que não há eventuais duplicatas
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e04777e9-9ebd-4afb-9baf-1c5592e80a73)
+
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+- Não há nulos na coluna country_code
+- Não há nulos na coluna country_name
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/5b4d94e8-ed00-4a56-91d8-c8a170ba4e3e)
+
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/02fc7871-f355-4bcf-bb80-6a5a2cd0da26)
+
+
+#### Construindo tabela airport_dim
+
+Vamos apresentar o notebook **build_airport_dim**, cujo objetivo é construir a dimensão aeroporto
+
+1. Importando funções de uso comum, inicializando a sessão spark, definindo o schema da tabela final e importando dados silver
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3ea94222-2092-4625-ae5f-74e7e79d2698)
+
+
+2. Realizando processamento para limpeza dos dados e captura dos códigos dos aeroportos
+
+No dataset silver_accidents, temos 6 colunas que relacionam codigos de aeroportos e sua descrição (3 para aeroportos de "departure" e 3 para aeroportos de "destination"). Na nossa etapa de processamento, vamos extrair os códigos únicos e condensar os dados em uma única lista
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/009502a1-12f7-4caa-a549-ad444ec9732a)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/4efb9c20-0b7f-4b0e-866a-04a4fd410d15)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c407c476-4efe-413b-a6fd-5f332cf6adfd)
+
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+- Código IATA tem 3 caracteres
+- Código ICAO tem 4 caracteres
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0b90fee5-3087-49e5-bc3e-84ada72d7252)
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/8396bfef-bf32-4cba-863b-a829f40533d5)
+
+
+#### Construindo tabela aircraft_type_dim
+
+Vamos apresentar o notebook **build_aircraft_type_dim**, cujo objetivo é construir a dimensão do tipo de aeronave
 
 1. Importando funções de uso comum e inicializando a sessão spark
 
@@ -609,71 +759,10 @@ Esta é uma etapa importante e repetida em cada um dos notebooks em todos as cam
 
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
 
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_time_dim**, cujo objetivo é construir a dimensão do tempo
+#### Construindo tabela accidents_fact
 
-1. Importando funções de uso comum e inicializando a sessão spark
+Vamos apresentar o notebook **build_accidents_fact*, cujo objetivo é construir a tabela de fatos
 
-2. Realizando processamento para limpeza dos dados de países
-
-
-3. Avaliando a qualidade dos dados
-
-Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
-
-4. Registrando dados no banco
-
-Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
-
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_country_dim**, cujo objetivo é construir a dimensão do país ou região
-
-1. Importando funções de uso comum e inicializando a sessão spark
-
-2. Realizando processamento para limpeza dos dados de países
-
-
-3. Avaliando a qualidade dos dados
-
-Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
-
-4. Registrando dados no banco
-
-Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
-
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_airport_dim**, cujo objetivo é construir a dimensão aeroporto
-
-1. Importando funções de uso comum e inicializando a sessão spark
-
-2. Realizando processamento para limpeza dos dados de países
-
-
-3. Avaliando a qualidade dos dados
-
-Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
-
-4. Registrando dados no banco
-
-Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
-
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_aircraft_type_dim**, cujo objetivo é construir a dimensão do tipo de aeronave
-
-1. Importando funções de uso comum e inicializando a sessão spark
-
-2. Realizando processamento para limpeza dos dados de países
-
-
-3. Avaliando a qualidade dos dados
-
-Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
-
-4. Registrando dados no banco
-
-Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
-
-Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_accidents_fact*, cujo objetivo é construir a tabela de fatos
 
 1. Importando funções de uso comum e inicializando a sessão spark
 
