@@ -82,6 +82,7 @@ Falando de infraestrutura, vamos utilizar a solução Databricks Community para 
 Falando agora de dados, vimos na seção de Coletas que eles possuem um certo nível de sujeira que precisamos tratar. Assim, vamos trabalhar numa estrutura de 3 camadas de Dados: Bronze, Silver e Gold.
 
 A cada camada, a qualidade dos dados aumenta. A seguir apresentamos um diagrama de como essas camadas se relacionam:
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1f7cc96a-13e2-488f-a02e-fb036d8c3326)
 
 
@@ -355,7 +356,13 @@ Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents
 ### Camada Silver
 A camada Silver é responsável por ler os dados da bronze_database e sanitiza-los. Não há realização de junções, é realizada apenas a limpeza das tabelas bronze_accidents, bronze_countries e bronze_aircrafts que, ao final do processo, tem seus dados sanitizados salvos na silver_database nas tabelas silver_accidentes, silver_countries e silver_aircrafts, respectivamente. A seguir, vamos acompanhar cada uma das etapas desse pipeline.
 
-Começamos pelo primeiro notebook, clean_bronze_data_countries, cujo objetivo é limpar a tabela bronze_countries.
+Antes dos notebooks de transformação, vamos apresentar o shared_silver_functions, para mostrar as funções compartilhadas entre a camada silver, em especial as que realizam os testes de qualidade de dados
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/4ae5300c-8057-4d7d-b186-4bedb9c2a327)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3e5a4de0-2ce2-42ef-a3b2-2797eeabba24)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c2fd5077-ecb5-4082-bb86-767b6a5eed6d)
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, clean_bronze_data_countries, cujo objetivo é limpar a tabela bronze_countries.
 
 1. Importando funções de uso comum e inicializando a sessão spark
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/79488ecd-eece-497b-8308-9d233e27f872)
@@ -412,7 +419,7 @@ O último notebook da camada Silver é o clean_bronze_data_accidents, onde reali
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b509cd01-265e-4997-b854-15d640b68de7)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/417e824a-002f-4fe6-abae-aeae832db7d6)
 
-3. Vamos começar a limpeza por colunas conforme o seu tipo
+3. Vamos realizar limpeza adicional em colunas conforme o seu tipo
 
    1. Começamos com a coluna Index
 
@@ -423,9 +430,9 @@ O último notebook da camada Silver é o clean_bronze_data_accidents, onde reali
    2. Coluna Date
 
       Esta coluna vamos quebrar em duas, uma para apresentar o dia da semana e o outro a data no formato numérico. Para isso, precisamos fazer um split com base numa pesquisa Regex
-![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/eb867381-b31d-4d2c-b8b7-a9ee89b72206)
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/eb867381-b31d-4d2c-b8b7-a9ee89b72206)
       Vemos que há apenas 7 valores distintos para os dias de semana, conforme o esperado
-![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/18075378-0f90-41f3-83ed-b4ee7f125b8b)
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/18075378-0f90-41f3-83ed-b4ee7f125b8b)
       Podemos ver o resultado da coluna Date e da coluna Weekday após a transformação
 
       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/28d1f479-14e6-458d-a67f-64450b56420d)
@@ -478,7 +485,7 @@ O último notebook da camada Silver é o clean_bronze_data_accidents, onde reali
 
       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/256abe23-4f03-45cd-8780-48040743a9f5)
 
-   6. Coluna Location
+   7. Coluna Location
      
       Esta coluna apresenta os valores de Localização do acidente. Ela é um campo string que apresenta o local do acidente - como o nome da cidade, do aeroporto ou alguma outra referência - seguido do nome do país ou região. Vamos dar uma olhada nos valores
 
@@ -501,6 +508,196 @@ O último notebook da camada Silver é o clean_bronze_data_accidents, onde reali
 
       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6b42e020-9d93-4fb8-ad38-c6184e609d2d)
       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9f8e75bf-a6ec-4969-97bd-788d5c2366d0)
+
+   8. Colunas Departure Airport e Destination Airport
+     
+      Estas colunas apresentam o nome dos aeroportos de partida e destino seguidos de um código padronizado de identificação entre parêntesis. Este código pode estar no padrão ICAO ou IATA (ou ambos!). Nosso objetivo é extrair esse código e salvar em colunas separadas, para fácil tratamento posterior.
+
+      Vamos olhar os valores antes da transformação:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/7aa16f6c-a7e4-4313-bba3-dd1e92c1b054)
+
+      Para realizar a transformação, definimos uma User Defined Function para extrair o código IATA ou ICAO, conforme o seu tamanho:
+    
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b81b036e-5509-4e2d-95e5-72babfc8c997)
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c84448b5-2d06-4ef6-9e11-72609f88a5d1)
+
+
+     
+       Valores após transformação:
+     
+       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e512a5d7-2eba-40d6-a30c-102e306246cd)
+
+5. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_silver_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+- Não há nulos em index
+- A maior data é menor que o dia atual (dado que não podem ter acidentes no futuro)
+- A coluna tempo está com os valores entre 0000 e 2359 (dado que esses são os limites de um dia)
+- O ano de fabricação de uma aeronave é menor ou igual ao ano atual ou então maior ou igual a 1903 (dado que não existia avião antes disso)
+- Os valores total_airframe_hrs, cycles, other_fatalities, nb_fatalities e nb_occupants são não negativos ou nulos (não podemos ter número negativo de vítimas, por exemplo)
+- Os valores de weekday estão entre os 7 valores aceitáveis
+- Os códigos IATA tem 3 caracteres
+- Os códigos ICAO tem 4 caracteres
+- Os números de ocupantes de um acidente é maior igual ao número de vítimas (dado que não podemos ter mais vítimas do que ocupantes)
+
+Esse é o conjunto de dados silver com maior número de testes, dado que ele é o mais completo de todos. Assim estes testes são de suma importância para garantir a completude e a coerência dos valores transformados
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0e47fb2e-fed7-466a-8084-a20656452f21)
+
+Aqui vemos cada uma das execuções que, ao passarem, significam que os testes estão passando:
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efa0517a-dd5a-4176-a29b-c189f4545d81)
+
+6. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a2621202-2120-4e4e-b18c-292fb932b0c0)
+
+Com isto, finalizamos os processamentos da camada Silver
+
+Na interface do Databricks podemos ver uma amostra dos dados de silver_countries:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6d3e5793-7c93-49b5-864c-2f9069a44bf4)
+
+
+Na interface do Databricks podemos ver uma amostra dos dados de silver_aircrafts:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a2c5b613-ad3c-4b9a-9ee0-9e46503b4278)
+
+
+Na interface do Databricks podemos ver uma amostra dos dados de silver_accidents:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6497af32-2f89-48e2-a3c9-38d1b8b18029)
+
+
+
+
+
+### Camada Gold
+A camada Gold é a camada final, onde realizaremos as análises de negócio. Ela foi modelada no esquema estrela conforme apresentado anteriormente na seção de modelagem. Assim, temos um notebook para a criação da tabela fato e outros notebooks para a criação de cada uma das dimensões. Nesta camada iremos realizar junções entre as tabelas silvers. Os notebooks executados são: build_date_dim, build_time_dim, build_airport_dim, build_aircraft_type_dim, build_accidents_fact.
+
+Relembrando a estrutura da nossa Camada Gold:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2aa846bf-c469-4446-8267-084118ff14d8)
+
+
+
+A seguir, vamos acompanhar cada uma das etapas desse pipeline.
+
+Antes disso, vamos apresentar o notebook shared_gold_functions, que define funções compartilhadas entre os notebooks dessa camada, em especial as funções de teste para garantir a qualidade dos dados
+
+#### Shared Gold
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b3697940-5187-4e88-967f-89b3c6ff5acf)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6e92be07-9905-4b88-845a-772852b96645)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3920bb8f-1e3d-4272-8ab5-1e183de4b4d7)
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_date_dim**, cujo objetivo é construir a dimensão da data
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_time_dim**, cujo objetivo é construir a dimensão do tempo
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_country_dim**, cujo objetivo é construir a dimensão do país ou região
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_airport_dim**, cujo objetivo é construir a dimensão aeroporto
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_aircraft_type_dim**, cujo objetivo é construir a dimensão do tipo de aeronave
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, **build_accidents_fact*, cujo objetivo é construir a tabela de fatos
+
+1. Importando funções de uso comum e inicializando a sessão spark
+
+2. Realizando processamento para limpeza dos dados de países
+
+
+3. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+-  xxxxx
+
+4. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+
+
+
+
+
+
+
+
+
 
 
 
