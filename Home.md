@@ -341,12 +341,15 @@ Depois chamamos a função process_data em cada um dos 3 arquivos CSV e verifica
 
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_countries:
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/fee1caca-af17-4b94-956d-09bbc7783541)
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_aircrafts:
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efcf52ab-f53f-4723-933b-01a7e65ed40b)
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_accidents:
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1377360d-05f1-4e04-8710-326d29c028df)
 
 ### Camada Silver
@@ -362,12 +365,166 @@ Começamos pelo primeiro notebook, clean_bronze_data_countries, cujo objetivo é
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/78331cf2-af47-4c2f-85bc-c9242f18bb8b)
 
 3. Avaliando a qualidade dos dados
+
 Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_silver_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se não há a presença de valores nulos em nenhum dos dois atributos da tabela
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efc12ea6-310f-4b8d-bf94-488bdc025f5a)
 
 4. Registrando dados no banco
+
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/36a2c222-f664-4cb9-990f-2fbabcb94fd1)
+
+Depois temos o notebook clean_bronze_data_aircrafts, onde realizamos a limpeza de bronze_aircrafts
+
+1. Começamos importando as funções comuns da camada silver e inicializando a sessão Spark com os dados bronze
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c3311b63-ce7b-40d4-ab38-4bdaff860a36)
+
+2. Começamos o processamento para realizar uma limpeza básica nas aeronaves 
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a5952ef4-d1fe-4d16-86d5-33c03fb3cd99)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f4d25b07-e41c-49d6-a1e3-3c7b71788863)
+
+3. Fazemos demais transformações para arrumar o tipo da coluna ano para Inteiro e verificar os seus limites aceitáveis
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b33a7a5a-2a97-44b9-b564-a976fb2eb83e)
+
+4. Precisamos verificar se os códigos de países da base estão dentro dos valores esperados conforme o que encontramos em silver_countries
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3ba99fa7-e4e3-4b81-8a28-f2dd3f67d4a1)
+Vemos que temos um código de páis inválido, que transformamos em Null
+
+5. Avaliando a qualidade dos dados
+
+Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_silver_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
+- Não há valores nulos em aircraft_name
+- Não há valores nulos em aircraft_code
+- Faixa dos valores do ano de primeiro voo entre 1903 e o ano atual
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2c665047-8915-4c83-92c7-7c906959916d)
+
+6. Registrando dados no banco
+
+Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/cfd11b7a-2525-4064-90e7-09bb546814b1)
+
+O último notebook da camada Silver é o clean_bronze_data_accidents, onde realizamos a limpeza de bronze_accidents
+
+1. Começamos importando as funções comuns da camada silver e inicializando a sessão Spark com os dados bronze
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/97199c82-e73a-4805-b7d1-bc6997b76d0e)
+
+2. Começamos o processamento para realizar uma limpeza básica nos acidentes
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b509cd01-265e-4997-b854-15d640b68de7)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/417e824a-002f-4fe6-abae-aeae832db7d6)
+
+3. Vamos começar a limpeza por colunas conforme o seu tipo
+
+   1. Começamos com a coluna Index
+
+      Vamos remover as linhas cujo Index seja null e transforma-lo em inteiro
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/03306d84-dcce-4867-baf0-49f4f5e69351)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/cb65fcda-5f3e-49da-a469-80dd53939895)
+
+   2. Coluna Date
+
+      Esta coluna vamos quebrar em duas, uma para apresentar o dia da semana e o outro a data no formato numérico. Para isso, precisamos fazer um split com base numa pesquisa Regex
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/eb867381-b31d-4d2c-b8b7-a9ee89b72206)
+      Vemos que há apenas 7 valores distintos para os dias de semana, conforme o esperado
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/18075378-0f90-41f3-83ed-b4ee7f125b8b)
+      Podemos ver o resultado da coluna Date e da coluna Weekday após a transformação
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/28d1f479-14e6-458d-a67f-64450b56420d)
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ea12ea08-6a6c-4431-a086-ddf67c401d70)
+
+   3. Coluna Time
+      
+      Está coluna apresenta desafios pois há diferentes formatos de preenchimento. Nosso objetivo é deixa-la no formato militar hhmm (ex: 0900 para 9h, 1640 para 16h40)
+      Vamos começar apresentando alguns registros para mostrar os diferentes tipos de preenchimento:
+      
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1f701170-dd79-4b6f-9a66-49d065d741d7)
+
+      Reparem que temos texto antes e depois dos números, caracteres para dividir as horas dos minutos, as vezes apenas o valor das horas, sem os minutos...
+     
+      Vamos então tratar os dados.
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/79c0db5b-e10d-4a77-904a-ce0c440a9ce5)
+      
+      Ao final do tratamento, vemos que os dados ficaram no padrão esperado:     
+      
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9494324b-df67-4dd7-bc9a-f3ab846df263)
+
+   4. Coluna type e type_code
+     
+      Começamos renomeando a coluna type para aircraft_type, para deixar mais explícito o seu significado
+      
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/4db15903-f445-4d77-9d71-c9d49948557e)
+
+      Depois passamos para type_code onde vamos verificar se os códigos das aeronaves estão dentro dos valores válidos de silver_aircrafts
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/114fd238-2e1f-43bc-8364-0597c75f190e)
+
+   5. Colunas do tipo Número Inteiro
+     
+      Vamos aplicar um mesmo tratamento às colunas total_airframe_hrs, cycles, other_fatalities  year_of_manufacture que são números inteiros
+
+
+       ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2469aefa-b6a4-4453-aad9-ff85a16f0e41)
+
+   6. Coluna Fatalities
+     
+      Esta coluna apresenta os valores de vítimas e de ocupantes das aeronaves como uma string. Vamos separar em duas novas colunas e salvar como inteiro
+
+      Valores antes da transformação:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/14220edb-4311-4ee5-b16f-731425b90c72)
+
+
+      Valores após a transformação:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/256abe23-4f03-45cd-8780-48040743a9f5)
+
+   6. Coluna Location
+     
+      Esta coluna apresenta os valores de Localização do acidente. Ela é um campo string que apresenta o local do acidente - como o nome da cidade, do aeroporto ou alguma outra referência - seguido do nome do país ou região. Vamos dar uma olhada nos valores
+
+      Valores antes da transformação:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ad56d1bb-7b5a-49d1-bb2f-73688954f394)
+
+      Vamos então realizar uma série de transformações para conseguir extrair o nome do país e região da localidade do acidente, dado que esse é um dado mais padronizado que podemos verificar em silver_countries. A seguir são descritas e apresentadas as transformações realizadas:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/8d83cdae-128c-4ade-977b-04846d594ae7)
+      
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a532ebf7-5343-47dd-900b-d57e1c72f233)
+      Precisamos realizar a tradução dos países "United States of America" e "Congo (Democratic Republic)" para os valores previstos em silver_countries. Este dicionário de tradução poderá ser incrementado à medida que novos dados forem carregados
+    
+      Podemos fazer isso mostrando em tela quais são os registros com países inválidos e avaliar os valores, atribuindo uma tradução adequada conforme silver_countries:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/d8022900-9b8e-4ff3-adaf-09a76bc5f713)
+
+      Assim ficam os dados após a transformação:
+
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6b42e020-9d93-4fb8-ad38-c6184e609d2d)
+      ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9f8e75bf-a6ec-4969-97bd-788d5c2366d0)
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+      
+
+
+
+
+
+
 
 
 
