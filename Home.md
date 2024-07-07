@@ -771,7 +771,7 @@ Agora vamos pegar as informações sobre os países em gold_countries_dim
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/48b09987-e68e-4280-ba30-f6acf8e22e60)
 
-Adicionamos então um uuid (em verde na imagem abaixo) e realizamos uma junção (join) das aeronaves com as informações dos países (em vermelho na imagem abaixo)
+Selecionamos as colunas de interesse em silver_accidents que representam os dados da aeronave envolvida no acidente, criando um dataframe de aeronaves. Adicionamos então um uuid (em verde na imagem abaixo) e realizamos uma junção (join) das aeronaves com as informações dos países (em vermelho na imagem abaixo)
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/908c458f-da30-46ca-b7b4-70bd056d4a10)
 
