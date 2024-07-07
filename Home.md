@@ -811,22 +811,101 @@ Finalizado o processamento e com a qualidade dos dados atestada, é hora de regi
 
 #### Construindo tabela accidents_fact
 
-Vamos apresentar o notebook **build_accidents_fact*, cujo objetivo é construir a tabela de fatos
+Vamos apresentar o notebook **build_accidents_fact**, cujo objetivo é construir a tabela de fatos
 
 
-1. Importando funções de uso comum e inicializando a sessão spark
+1. Importando funções de uso comum, inicializando a sessão spark, definindo o schema da tabela final e importando dados silver
 
-2. Realizando processamento para limpeza dos dados de países
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/1c5755ba-5b65-430e-a148-5b67aa960e0d)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9dbc8f72-4b03-4e8e-a6fd-83ae5ad52704)
+
+
+2. Realizando processamento para limpeza dos dados e construção da tabela fato
+
+Esta etapa de processamento consistirá em remover as colunas que não dizem respeito aos acidentes, substituindo-as pelas FKs para as tabelas de dimensão criadas previamente
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b882c040-3465-46a2-8d94-f7bb8cfaf0b4)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/7d2aaec2-0321-464d-815c-7c412287970c)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/393f9f88-d74e-4a50-b422-6e5569e63d94)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e5e1005f-cca5-4979-8db4-852275366c68)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/27a63d32-ae35-400a-a76e-077b9e0cc8c4)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ffb07bfb-2a51-4e5f-a100-600f304f003c)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f8a12ae8-e25e-4d7d-a6f3-ee5a5b35ed4b)
+
+
 
 
 3. Avaliando a qualidade dos dados
 
 Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
+- Index não possui nulo
+- Aircraft_id não possui nulo
+- As 4 colunas de aeroportos estão com os códigos ICAO e IATA íntegros
+- O número de outras vítimas é não negativo
+- O número de vítimas é não negativo
+- O número de ocupantes é não negativo
+- O número de ocupantes é maior ou igual ao número de vítimas (não podemos ter mais vítimas que ocupantes)
+- A maior data presente na FK é menor que a data atual
+- O tempo presente na FK está entre 0000 e 2359
+- As FKs estão dentre os valores possíveis comparando dataframe a dataframe das dimensões
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3fc98d93-bafe-4807-af3a-028956349b27)
+
+Precisamos verificar a integridade das FKs
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/db239416-8894-495a-93a9-5de7e629824b)
+
+Vemos que os testes estão passando
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/49897986-7e2c-4402-9caa-e09b33a35a4f)
+
 
 4. Registrando dados no banco
 
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/87eb9692-269e-428d-be86-efeb526fca24)
+
+Com isto, finalizamos os processamentos da camada Gold
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_date_dim:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/8d68ee81-6445-43c7-ae1d-21f6325e5c14)
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_time_dim:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/49589924-7465-4f50-9aca-f99bc609d36b)
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_countries_dim:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/476215db-046c-453e-bb52-3ed5c6bdff80)
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_airport_dim:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/5122b2ea-3977-4925-8865-348453f45ca7)
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_aircraft_type_dim:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/80c13b42-e650-4a97-affb-9561b482a793)
+
+Na interface do Databricks podemos ver uma amostra dos dados de gold_accidents_fact:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/19a4a13e-aa2c-48f7-b87a-3c96d143b1d4)
+
+Com isto, finalizamos a etapa de Carga e Processamento dos dados
+
+## Análise
+
+### Qualidade dos Dados
+
+### Solução dos Problemas
+
+
+
+
+
+
+
 
 
 
