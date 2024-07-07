@@ -720,7 +720,7 @@ Vamos apresentar o notebook **build_airport_dim**, cujo objetivo é construir a 
 
 No dataset silver_accidents, temos 6 colunas que relacionam codigos de aeroportos e sua descrição (3 para aeroportos de "departure" e 3 para aeroportos de "destination"). Na nossa etapa de processamento, vamos extrair os códigos únicos e condensar os dados em uma única lista
 
-![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/009502a1-12f7-4caa-a549-ad444ec9732a)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ed283964-7040-412f-b356-603c1ca487eb)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/4efb9c20-0b7f-4b0e-866a-04a4fd410d15)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c407c476-4efe-413b-a6fd-5f332cf6adfd)
 
@@ -745,19 +745,69 @@ Finalizado o processamento e com a qualidade dos dados atestada, é hora de regi
 
 Vamos apresentar o notebook **build_aircraft_type_dim**, cujo objetivo é construir a dimensão do tipo de aeronave
 
-1. Importando funções de uso comum e inicializando a sessão spark
+1. Importando funções de uso comum, inicializando a sessão spark, definindo o schema da tabela final e importando dados silver
 
-2. Realizando processamento para limpeza dos dados de países
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/87a55ede-f86d-4bd2-9c20-fe661065232b)
+
+
+2. Realizando processamento para limpeza dos dados, junções e construção da dimensão
+
+Esta dimensão vai ser composta da junção entre silver_accidents, silver_aircrafts e gold_countries_dim. Iremos capturar as aeronaves envolvidas nos acidentes, atribuir um identificador único e realizar alguns procedimentos que detalhamos a seguir:
+
+Começamos por tratar silver_aircrafts
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9f4107de-3a9d-4cda-90b8-c7851df66ffa)
+
+Vemos que temos 19 aeronaves com nomes diferentes e códigos iguais (2 casos marcados para fins de realce)
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/352cf7c0-17ff-4dac-b2e1-caaa8e0945c5)
+
+
+Repare que com a agregação eliminamos 19 nomes com códigos duplicados, que eram os da lista acima
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/e9afcd86-b5c1-4edf-a9d6-5d06e215bef8)
+
+Agora vamos pegar as informações sobre os países em gold_countries_dim
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/48b09987-e68e-4280-ba30-f6acf8e22e60)
+
+Adicionamos então um uuid (em verde na imagem abaixo) e realizamos uma junção (join) das aeronaves com as informações dos países (em vermelho na imagem abaixo)
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/908c458f-da30-46ca-b7b4-70bd056d4a10)
+
+Realizamos uma junção entre as informações de manufacturer_code das aeronaves com o country_code, para obter o country_name
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/fdd11ea1-e2b8-460b-a9dc-e106f3e4b226)
+
+Realizamos uma verificação e criamos o dataframe final da dimensão
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0b4c7063-6958-43d9-aa11-6654457e7d21)
+
+Com os seguintes dados:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/11dcd629-9182-4297-be9b-2133d92bb78a)
+
 
 
 3. Avaliando a qualidade dos dados
 
 Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_gold_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se:
--  xxxxx
+- Aircraft_id não possui nulo
+- total_airframe_hours é um valor não negativo
+- cycles é um valor não negativo
+- year_of_manufacture é menor ou igual ao ano atual (não podemos ter aeronaves do futuro)
+- year_of_manufacture é maior ou igual a 1903 (fabricação do primeiro avião da história)
+- year_of_manufacture é maior ou igual ao year_of_first_flight_of_model (não podemos ter um avião fabricado antes do ano do primeiro voo do modelo)
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/29716e23-e42c-42d9-984a-8f8cbf2b8748)
+
 
 4. Registrando dados no banco
 
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco gold, em nova tabela
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/ed53980f-c1bd-4db7-a83e-693f2de09e04)
+
 
 #### Construindo tabela accidents_fact
 
