@@ -104,12 +104,17 @@ Todos as atributos das tabelas são do tipo "String", dado que não há nenhum t
 A seguir apresentamos o **Catálogo de Dados** de cada uma das tabelas (basicamente os mesmos atributos presentes no CSV, porém com os nomes sanitizados para fins de compatilibidade). Nesta etapa não há valor mínimo ou máximo esperado.
 
 #### Catálogo de dados bronze_countries
+
+Tabela destinada a armazenar informações sobre os países e regiões do planeta
+
 | Coluna     | Tipo de Dado | Comentário |
 |--------------|-----------|---------|
 | country_name | string    | O nome do país ou região do mundo    |
 | country_code | string    | O código do país ou região do mundo    |
 
 #### Catálogo de dados bronze_aircrafts
+Tabela destinada a armazenar informações sobre os modelos de aeronaves, sua data de primeiro voo e qual seu país fabricante
+
 | Coluna             | Tipo de Dado | Comentário |
 |----------------------|-----------|---------|
 | aircraft_name        | string    | O nome do modelo da aeronave    |
@@ -118,6 +123,8 @@ A seguir apresentamos o **Catálogo de Dados** de cada uma das tabelas (basicame
 | manufacturer_country | string    | O país ou região que fabrica esta aeronave    |
 
 #### Catálogo de dados bronze_accidents:
+
+Tabela destinada a armazenar informações sobre os acidentes aéreos
 
 | Coluna             | Tipo de Dado | Comentário |
 |----------------------|-----------|---------|
@@ -155,12 +162,18 @@ Na camada Silver, realizamos a limpeza dos dados da camada Bronze. Esta etapa ap
 As etapas de transformação realizadas serão apresentadas posteriormente na seção "Carga", mas a seguir apresentamos os **Catalogos de Dados** da camada Silver
 
 #### Catálogo de dados silver_countries
+
+Tabela destinada a armazenar as informações sobre os países ou regiões do mundo
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | country_name | string    | O nome do país ou região do mundo    ||
 | country_code | string    | O código do país ou região do mundo    ||
 
 #### Catálogo de dados silver_aircrafts
+
+Tabela destinada a armazenar informações sobre os modelos de aeronaves, sua data de primeiro voo e qual seu país fabricante
+
 | Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
 |----------------------|-----------|---------|-------|-------|
 | aircraft_name        | string    | O nome do modelo da aeronave    |||
@@ -169,6 +182,9 @@ As etapas de transformação realizadas serão apresentadas posteriormente na se
 | manufacturer_country | string    | O país ou região que fabrica esta aeronave, valor deve estar dentre os valores de country_code de silver_countries |||
 
 #### Catálogo de dados silver_accidents:
+
+Tabela destinada a armazenar informações sobre os acidentes aéreos
+
 | Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
 |--------------------------|-----------|---------|--------|---------|
 | index                    | int       | Valor único por acidente aéreo na base    |||
@@ -218,12 +234,18 @@ _Por diferenças entre a ferramenta GenMyModel e o PySpark, leia-se 'string' ond
 Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 
 #### Catálogo de dados gold_countries_dim
+
+Tabela para armazenar as informações sobre os países ou regiões do mundo
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | country_name | string    | O nome do país ou região do mundo    ||
 | country_code | string    | O código do país ou região do mundo    ||
 
 #### Catálogo de dados gold_aircraft_type_dim
+
+Tabela para armazenar as iformações sobre as aeronáves
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | aircraft_type                 | string    | O modelo da aeronave    |||
@@ -239,6 +261,9 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 | aircraft_id                   | string    | Chave primária surrogate do tipo UUID para identificar uma aeronave única    |||
 
 #### Catálogo de dados gold_airport_dim
+
+Tabela para armazenar as informações sobre os aeroportos
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | airport_name           | string    | O nome do aeroporto    |||
@@ -246,6 +271,9 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 | airport_IATA_code      | string    | O código IATA do aeroporto, deve ter 3 caracteres    |||
 
 #### Catálogo de dados gold_data_dim
+
+Tabela para armazenar as informações de data
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | date_id  | string    | Identificador único da data    |20230101|20241231|
@@ -255,6 +283,9 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 | weekday  | string    | O dia da semana, em inglês [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]   |Monday|Sunday|
 
 #### Catálogo de dados gold_time_dim
+
+Tabela para armazenar as informações de tempo
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | time_id  | string    | Identificador único do tempo    |0000|2359|
@@ -262,6 +293,9 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 | minute   | int    | O minuto do tempo    |0|59|
 
 #### Catálogo de dados gold_accidents_fact
+
+Tabela para armazenar as informações dos acidentes
+
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | index                    | int       | Valor único por acidente aéreo na base    |||
@@ -284,7 +318,7 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 | time_id                  | string    | Identificador do horário do acidente - FK apontando para a tabela gold_time_dim    |0000|2359|
 | aircraft_id              | string    | Identificador da aeronave do acidente - FK apontando para a tabela gold_aircraft_type_dim    |||
 
-## Carga
+## Carga e Qualidade dos Dados
 Uma vez apresentada a modelagem de dados e do problema, bem como o catalogo dos dados, vamos falar agora sobre como deu-se a carga dos dados e o pipeline de ETL.
 
 Para a implementação da solução em nuvem foi utilizada a solução gratuita Databricks Community, que possui algumas limitações, como a impossibilidade de criação de pipelines de maneira "gráfica". 
@@ -331,7 +365,7 @@ Assim, a estrutura final dos pipelines é a seguinte:
 ```
 De modo que podemos executar o notebook full_pipeline ao invés de executar notebook a notebook manualmente.
 
-A seguir, vamos passar notebook a notebook de cada camada explicando quais foram as entradas e transformações realizadas. Os notebooks citados estão disponíveis para consulta diretamente na raiz do presente repositório.
+A seguir, vamos passar notebook a notebook de cada camada explicando quais foram as entradas e transformações realizadas. Os notebooks citados estão disponíveis para consulta diretamente na raiz do presente repositório. Também são apresentados, em cada notebook da camada Silver e Gold, uma análise da qualidade dos dados.
 
 ### Camada Bronze
 
@@ -960,7 +994,9 @@ _exemplos de qualidade baixa do dado na camada Bronze_
 
 Já na camada Gold o desafio da qualidade era garantir que as junções entre tabelas não removesse dados por alguma possível inconsistência ou então criasse linhas duplicadas. A criação de um aircraft_id, por exemplo, foi essencial para conseguir juntar as tabelas de acidentes e de aeronaves sem alterar a consistência dos dados originais. Sempre que possível, optou-se pela utilização de left joins para conseguir avaliar os dados sem remoção de registros, que poderia ser ocasionado por um join simples. Também foi realizada uma remoção de duplicatas nas tabelas silver ou em casos de uniões, como na etapa de construção da dimensão dos aeroportos. Buscou-se sempre avaliar a quantidade de registros resultantes após as junções, com os acidentes devendo sempre ficarem com 263 registros (quantidade original de acidentes).
 
-Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado na seção de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
+Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado em detalhes na seção de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
+
+De maneira geral, a maior parte dos processamentos nas camadas ocorreu para garantir a qualidade de dados no teste final de cada notebooks. As transformações mais comuns foram a eliminação de espaços antes e depois de textos e de caracteres "lixo" como traços ("-"). A extração de códigos (como os IATA e ICAO dos aeroportos), nomes de países e dias de semana também exigiu um trabalho e uma aferição da qualidade da transformação ao final via testes de qualidade. As transformações mais trabalhosas envolveram a coluna "time" dos acidentes, pois está não estava em um formato padronizado.
 
 ### Solução dos Problemas
 
