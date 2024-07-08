@@ -287,7 +287,14 @@ Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 ## Carga
 Uma vez apresentada a modelagem de dados e do problema, bem como o catalogo dos dados, vamos falar agora sobre como deu-se a carga dos dados e o pipeline de ETL.
 
-Para a implementação da solução em nuvem foi utilizada a solução gratuita Databricks Community, que possui algumas limitações, como a impossibilidade de criação de pipelines de maneira "gráfica". Para contornar essa limitação, utilizamos notebooks que realizam a chamada de outros notebooks para simular um pipeline.
+Para a implementação da solução em nuvem foi utilizada a solução gratuita Databricks Community, que possui algumas limitações, como a impossibilidade de criação de pipelines de maneira "gráfica". 
+
+Abaixo apresentamos captura de tela mostrando a criação de um cluster na ferramenta com a versão Spark 3.5.0
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f672a1a1-a127-4276-8b80-06496c2beb45)
+
+
+Para contornar essa limitação, utilizamos notebooks que realizam a chamada de outros notebooks para simular um pipeline.
 
 ### Estrutura básica do Pipeline ETL
 
