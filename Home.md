@@ -72,6 +72,7 @@ Os CSVs foram construídos e salvos na nuvem em um drive público presente em [A
 Nas imagens a seguir, podemos ver que os dados extraídos via scraping estão bem "sujos", o que é esperado dado que eles não são oriundos de uma base de dados e sim de uma página web.
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/bc9a549c-80a4-4d3c-80b4-623569b24e65)
+
 _Captura de tela mostrando o arquivo accidents_data.csv_
 
 ## Modelagem de Dados e do Problema e Catalogo de Dados por Camada
@@ -97,13 +98,13 @@ Todos as atributos das tabelas são do tipo "String", dado que não há nenhum t
 
 A seguir apresentamos o **Catálogo de Dados** de cada uma das tabelas (basicamente os mesmos atributos presentes no CSV, porém com os nomes sanitizados para fins de compatilibidade). Nesta etapa não há valor mínimo ou máximo esperado.
 
-bronze_countries
+#### Catálogo de dados bronze_countries
 | Coluna     | Tipo de Dado | Comentário |
 |--------------|-----------|---------|
 | country_name | string    | O nome do país ou região do mundo    |
 | country_code | string    | O código do país ou região do mundo    |
 
-bronze_aircrafts
+#### Catálogo de dados bronze_aircrafts
 | Coluna             | Tipo de Dado | Comentário |
 |----------------------|-----------|---------|
 | aircraft_name        | string    | O nome do modelo da aeronave    |
@@ -111,7 +112,7 @@ bronze_aircrafts
 | year_of_first_flight | string    | O ano do primeiro voo deste modelo de aeronave    |
 | manufacturer_country | string    | O país ou região que fabrica esta aeronave    |
 
-bronze_accidents:
+#### Catálogo de dados bronze_accidents:
 
 | Coluna             | Tipo de Dado | Comentário |
 |----------------------|-----------|---------|
@@ -148,13 +149,13 @@ Na camada Silver, realizamos a limpeza dos dados da camada Bronze. Esta etapa ap
 
 As etapas de transformação realizadas serão apresentadas posteriormente na seção "Carga", mas a seguir apresentamos os **Catalogos de Dados** da camada Silver
 
-silver_countries
+#### Catálogo de dados silver_countries
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | country_name | string    | O nome do país ou região do mundo    ||
 | country_code | string    | O código do país ou região do mundo    ||
 
-silver_aircrafts
+#### Catálogo de dados silver_aircrafts
 | Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
 |----------------------|-----------|---------|-------|-------|
 | aircraft_name        | string    | O nome do modelo da aeronave    |||
@@ -162,7 +163,7 @@ silver_aircrafts
 | year_of_first_flight | int    | O ano do primeiro voo deste modelo de aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro   | 1903 | 2024 |
 | manufacturer_country | string    | O país ou região que fabrica esta aeronave, valor deve estar dentre os valores de country_code de silver_countries |||
 
-silver_accidents:
+#### Catálogo de dados silver_accidents:
 | Coluna             | Tipo de Dado | Comentário | Val. Min | Val. Max |
 |--------------------------|-----------|---------|--------|---------|
 | index                    | int       | Valor único por acidente aéreo na base    |||
@@ -206,17 +207,18 @@ No presente caso, com base nas perguntas que queremos responder apresentadas na 
 Temos então 5 tabelas dimensão e uma tabela fato. O esquema da modelagem é apresentado a seguir:
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2aa846bf-c469-4446-8267-084118ff14d8)
+
 _Por diferenças entre a ferramenta GenMyModel e o PySpark, leia-se 'string' onde está escrito 'varchar(0)' na imagem acima_
 
 Vamos apresentar agora o **Catálogo de Dados** de cada tabela da camada Gold:
 
-gold_countries_dim
+#### Catálogo de dados gold_countries_dim
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | country_name | string    | O nome do país ou região do mundo    ||
 | country_code | string    | O código do país ou região do mundo    ||
 
-gold_aircraft_type_dim
+#### Catálogo de dados gold_aircraft_type_dim
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | aircraft_type                 | string    | O modelo da aeronave    |||
@@ -231,14 +233,14 @@ gold_aircraft_type_dim
 | year_of_first_flight_of_model | int       | O ano do primeiro voo deste modelo de aeronave, deve ser entre 1903 - data do primeiro avião da história - e 2024 - pois não podemos ter aviões fabricados no futuro    |1903|2024|
 | aircraft_id                   | string    | Chave primária surrogate do tipo UUID para identificar uma aeronave única    |||
 
-gold_airport_dim
+#### Catálogo de dados gold_airport_dim
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | airport_name           | string    | O nome do aeroporto    |||
 | airport_ICAO_code      | string    | O código ICAO do aeroporto, deve ter 4 caracteres    |||
 | airport_IATA_code      | string    | O código IATA do aeroporto, deve ter 3 caracteres    |||
 
-gold_data_dim
+#### Catálogo de dados gold_data_dim
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | date_id  | string    | Identificador único da data    |20230101|20241231|
@@ -247,14 +249,14 @@ gold_data_dim
 | day      | int       | O dia da data    |1|31|
 | weekday  | string    | O dia da semana, em inglês [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]   |Monday|Sunday|
 
-gold_time_dim
+#### Catálogo de dados gold_time_dim
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | time_id  | string    | Identificador único do tempo    |0000|2359|
 | hour     | int    | A hora do tempo    |0|23|
 | minute   | int    | O minuto do tempo    |0|59|
 
-gold_accidents_fact
+#### Catálogo de dados gold_accidents_fact
 | Coluna     | Tipo de Dado | Comentário | Val. Min | Val. Max|
 |--------------|-----------|---------|-------|------|
 | index                    | int       | Valor único por acidente aéreo na base    |||
@@ -281,6 +283,7 @@ gold_accidents_fact
 Uma vez apresentada a modelagem de dados e do problema, bem como o catalogo dos dados, vamos falar agora sobre como deu-se a carga dos dados e o pipeline de ETL.
 
 Para a implementação da solução em nuvem foi utilizada a solução gratuita Databricks Community, que possui algumas limitações, como a impossibilidade de criação de pipelines de maneira "gráfica". Para contornar essa limitação, utilizamos notebooks que realizam a chamada de outros notebooks para simular um pipeline.
+
 ### Estrutura básica do Pipeline ETL
 
 A estrutura montada é apresentada a seguir. Cada camada apresenta um conjunto de notebooks em que cada um realiza uma determinada função. Ao final, cada camada apresenta um notebook que executa todos os demais notebooks na ordem. Abaixo, apresentamos o exemplo da camada Silver:
@@ -365,36 +368,45 @@ Antes dos notebooks de transformação, vamos apresentar o shared_silver_functio
 Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, clean_bronze_data_countries, cujo objetivo é limpar a tabela bronze_countries.
 
 1. Importando funções de uso comum e inicializando a sessão spark
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/79488ecd-eece-497b-8308-9d233e27f872)
 
 2. Realizando processamento para limpeza dos dados de países
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/25522723-54aa-4919-b899-1f442fdb5599)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/78331cf2-af47-4c2f-85bc-c9242f18bb8b)
 
 3. Avaliando a qualidade dos dados
 
 Esta é uma etapa importante e repetida em cada um dos notebooks em todos as camadas em que há tratamento dos dados. No notebooks shared_silver_functions foram definidas funções de teste que fazem assertions e comparações para ver se os dados das tabelas atendem a um certo critério. Aqui, verificamos se não há a presença de valores nulos em nenhum dos dois atributos da tabela
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/efc12ea6-310f-4b8d-bf94-488bdc025f5a)
 
 4. Registrando dados no banco
 
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/36a2c222-f664-4cb9-990f-2fbabcb94fd1)
 
 Depois temos o notebook clean_bronze_data_aircrafts, onde realizamos a limpeza de bronze_aircrafts
 
 1. Começamos importando as funções comuns da camada silver e inicializando a sessão Spark com os dados bronze
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c3311b63-ce7b-40d4-ab38-4bdaff860a36)
 
 2. Começamos o processamento para realizar uma limpeza básica nas aeronaves 
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a5952ef4-d1fe-4d16-86d5-33c03fb3cd99)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/f4d25b07-e41c-49d6-a1e3-3c7b71788863)
 
 3. Fazemos demais transformações para arrumar o tipo da coluna ano para Inteiro e verificar os seus limites aceitáveis
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b33a7a5a-2a97-44b9-b564-a976fb2eb83e)
 
 4. Precisamos verificar se os códigos de países da base estão dentro dos valores esperados conforme o que encontramos em silver_countries
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3ba99fa7-e4e3-4b81-8a28-f2dd3f67d4a1)
+
 Vemos que temos um código de páis inválido, que transformamos em Null
 
 5. Avaliando a qualidade dos dados
@@ -403,19 +415,23 @@ Esta é uma etapa importante e repetida em cada um dos notebooks em todos as cam
 - Não há valores nulos em aircraft_name
 - Não há valores nulos em aircraft_code
 - Faixa dos valores do ano de primeiro voo entre 1903 e o ano atual
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/2c665047-8915-4c83-92c7-7c906959916d)
 
 6. Registrando dados no banco
 
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/cfd11b7a-2525-4064-90e7-09bb546814b1)
 
 O último notebook da camada Silver é o clean_bronze_data_accidents, onde realizamos a limpeza de bronze_accidents
 
 1. Começamos importando as funções comuns da camada silver e inicializando a sessão Spark com os dados bronze
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/97199c82-e73a-4805-b7d1-bc6997b76d0e)
 
 2. Começamos o processamento para realizar uma limpeza básica nos acidentes
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b509cd01-265e-4997-b854-15d640b68de7)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/417e824a-002f-4fe6-abae-aeae832db7d6)
 
@@ -896,9 +912,211 @@ Com isto, finalizamos a etapa de Carga e Processamento dos dados
 
 ## Análise
 
+Finalizada a etapa de Carga dos Dados e Processamento, vamos realizar a análise dos resultados. O objetivo dessa seção é responder às perguntas elencadas no Objetivo do trabalho. Aqui realizaremos consultas SQL no modelo Estrela definido na Camada Gold como se fossemos os analistas de negócios que querem responder as suas próprias perguntas sobre acidentes aéreos.
+
+Antes de passar às respostas, vamos discorrer um pouco sobre a qualidade dos dados.
+
 ### Qualidade dos Dados
 
+O presente projeto teve seus dados extraídos via scraping do site da Aviation Safety Network, ou seja, os dados não vieram de uma base de dados organizada e estavam com algum grau de "sujeira". Devido a isso, foi essencial a separação na estrutura de 3 cadamas da arquitetura medalhão para que pudessemos limpar os dados recebidos e transforma-los em um formato que permitisse realizar as consultas de negócio (i.e responder as perguntas) de forma simples. Além disso, a padronização em um formato permite que os dados extraídos possam ser complementados futuramente por dados provenientes de outras fontes.
+
+Em cada uma das camadas, tivemos que realizar tratamento para melhorar a qualidade dos dados, inclusive na Camada Bronze. Nesta primeira camada, apesar de salvarmos os dados crus ("raw"), tivemos que realizar o tratamento nos nomes dos atributos, pois esses incluíam caracteres não permitidos pelo banco de dados, como a barra "/".
+
+Na camada Silver, realizamos a maior limpeza do projeto. Nesta camada tivemos que tratar coluna a coluna das 3 bases da dados para colocar os valores no formato adequado e interpreta-los semanticamente. Como exemplo, tivemos que tratar a coluna "tempo", que continha o horário do acidente, que possuía valores em diversos formatos e misturados com texto como "c. 19", "22:30 UTC" e "noon" - para citar alguns exemplos. O objetivo das tranformações era colocar o horário em um formato padrão e avaliar se os valores finais estavam coerentes, ou seja, indo de 0000 a 2359 - o que não pode ser tratado era colocado como null. Tivemos desafios na coluna year_of_first_flight por exemplo, que guarda a informação sobre o primeiro ano do voo de uma aeronave. Apesar de termos transformados os valores para inteiro com sucesso, tivemos que verificar a semântica de cada um deles, com um dos valores sendo "19.." - o que não faz sentido, dado que não existiam aviões no ano 19. A escolha para o tratamento nesse caso poderia ser diversa. Optou-se por uma abordagem mais conservadora de colocar o valor como null, mas poderia ser investigado em outras bases se isso não era uma maneira de representar algum ano do século XX. O tratamento dos nomes dos países também foi um desafio, com a análise dos dados mostrando uma inconsistência no nome dos países através das diferentes bases - o que trouxe a necessidade da construção de um dicionário para realizar a tradução dos nomes para um padrão (caso de "USA" e "United States of America" para representar os EUA).
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/d231637b-6c4d-44ed-b7dd-ab5a163cc55c)
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/bb3d5798-4e59-48b6-8188-91ee2468e5a8)
+
+
+_exemplos de qualidade baixa do dado na camada Bronze_
+
+Já na camada Gold o desafio da qualidade era garantir que as junções entre tabelas não removesse dados por alguma possível inconsistência ou então criasse linhas duplicadas. A criação de um aircraft_id, por exemplo, foi essencial para conseguir juntar as tabelas de acidentes e de aeronaves sem alterar a consistência dos dados originais. Sempre que possível, optou-se pela utilização de left joins para conseguir avaliar os dados sem remoção de registros, que poderia ser ocasionado por um join simples. Também foi realizada uma remoção de duplicatas nas tabelas silver ou em casos de uniões, como na etapa de construção da dimensão dos aeroportos. Buscou-se sempre avaliar a quantidade de registros resultantes após as junções, com os acidentes devendo sempre ficarem com 263 registros (quantidade original de acidentes).
+
+Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado na sessão de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
+
 ### Solução dos Problemas
+
+Após a montagem do DW, vamos responder cada uma das perguntas apresentadas. Para isso, criou-se um notebook exclusivo para realização de consultas SQL na camada Gold - o notebook **queries_for_BI**. A seguir, apresentamos cada uma das perguntas, sua evidência de execução SQL e sua explicação.
+
+1. Quais as top 5 regiões com maior quantidade de acidentes em 2023?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/cc738313-82a3-44d6-a409-de8e573c1bbc)
+
+Queremos saber quais as 5 regiões com maiores acidentes em 2023. Logo, selecionamos  o nome do país (c.country_name) e contamos o número de acidentes (count(acc.index)), renomeando-os como region e nb_accidents, respectivamente.
+
+A query realiza junções entre três tabelas:
+
+- gold_accidents_fact (acc): Tabela de fatos que contém os registros de acidentes.
+- gold_countries_dim (c): Tabela de dimensões que contém informações sobre os países, permitindo a obtenção do nome do país a partir do código do país (country_code).
+- gold_data_dim (d): Tabela de dimensões de datas, permitindo a filtragem dos dados por ano.
+
+A cláusula WHERE filtra os acidentes para incluir apenas aqueles que ocorreram em 2023. Os resultados são agrupados pelo nome do país (country_name), permitindo a contagem do número total de acidentes por país. A query ordena os resultados pela contagem de acidentes (nb_accidents) em ordem decrescente e limita o resultado às top 5 regiões com o maior número de acidentes.
+
+Em resumo, a query apresentada atende à pergunta inicial ao:
+
+- Filtrar os dados de acidentes para o ano de 2023.
+- Agrupar os dados por país.
+- Contar o número total de acidentes por país.
+- Ordenar os países pela contagem de acidentes em ordem decrescente.
+- Selecionar as top 5 regiões (países) com a maior quantidade de acidentes.
+
+Vemos que a maior parte dos acidentes aéreos em 2023 ocorreu nos EUA. Chama atenção o Brasil estar na lista. Dos 5 países apresentados, 4 estão entre os 5 maiores países do mundo e 2 deles estão em guerra (Sudão e Rússia). Estes aspectos podem ser uma explicação para o elevado número de acidentes - uma correlação entre a extensão e o número de acidentes e também o fato de muitas aeronaves serem destruídas em uma guerra.
+
+2. Qual a idade média das aeronaves que se acidentaram em 2024?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/a3f9d785-256b-480e-a40c-394781f90856)
+
+Selecionamos a diferença entre o ano atual (year(now())) e a média do ano de fabricação das aeronaves (avg(air.year_of_manufacture)). O resultado é renomeado como avg_age_in_years_of_aircrafts, que representa a idade média das aeronaves.
+
+A query realiza junções entre três tabelas:
+
+- gold_accidents_fact (acc): Tabela de fatos que contém os registros de acidentes.
+- gold_data_dim (d): Tabela de dimensões de datas, permitindo a filtragem dos dados por ano.
+- gold_aircraft_type_dim (air): Tabela de dimensões das aeronaves, permitindo obter o ano de fabricação das aeronaves a partir do ID da aeronave (aircraft_id).
+
+A cláusula WHERE filtra os acidentes para incluir apenas aqueles que ocorreram em 2024.
+
+Em resumo, a query apresentada atende à pergunta inicial ao:
+
+- Filtrar os dados de acidentes para o ano de 2024.
+- Realizar a junção com a tabela de dimensões das aeronaves para obter o ano de fabricação.
+- Calcular a idade média das aeronaves acidentadas com base na diferença entre o ano atual e o ano de fabricação.
+
+Vemos que a média de idade das aeronaves não é muito elevada, sendo menor que 24 anos, ou seja, aviões fabricados após o ano 2000.
+
+3. Em quais países são fabricadas as aeronaves que mais se acidentaram em 2023 e 2024?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/da444044-09e3-45dc-ab1b-d56db86ed0cc)
+
+Primeiro criamos uma subconsulta chamada top_5_acc que:
+
+- Seleciona o tipo de aeronave (air.aircraft_type) e o país de fabricação (air.manufacturer_country_name).
+- Conta o número de acidentes para cada combinação de tipo de aeronave e país de fabricação.
+- Filtra os acidentes ocorridos em 2023 e 2024 (where d.year >= 2023).
+- Agrupa os resultados por tipo de aeronave e país de fabricação (GROUP BY air.aircraft_type, air.manufacturer_country_name).
+- Ordena os resultados pela contagem de acidentes em ordem decrescente (order by total_acc desc).
+- Limita os resultados às top 5 aeronaves mais acidentadas (limit 5).
+
+Depois realizamos a query que:
+
+- Seleciona o nome do país de fabricação (manufacturer_country_name) e a soma do total de acidentes (sum(total_acc)).
+- Agrupa os resultados por país de fabricação (group by manufacturer_country_name).
+- Ordena os países pela contagem total de acidentes em ordem decrescente (order by acc_per_country desc).
+
+Em resumo, a query atende à pergunta inicial ao:
+
+- Filtrar e contar os acidentes de 2023 e 2024.
+- Selecionar as top 5 aeronaves mais acidentadas com base no tipo e país de fabricação.
+- Agrupar e somar o número total de acidentes por país de fabricação.
+- Ordenar os resultados para identificar os países de fabricação das aeronaves que mais se acidentaram nesses anos.
+
+Vemos que as top 5 aeronaves que mais se acidentaram são dos EUA, Ucrânia e Rússia. Isso pode ser explicado pois esses países são grandes fabricantes de aviões, com os EUA tendo a Boeing como principal expoente, além de contar com Cessna, Beechcraft e Learjet; e Ucrânia e Rússia com fabricantes como Antonov, Sukhoi, Tupolev e Ilyushin
+
+4. Quais são as aeronaves que mais se acidentaram em 2023 e 2024?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c93dbfdd-4e3c-4ce8-879b-ddc1b88c0655)
+
+Selecionamos o tipo de aeronave (air.aircraft_type), o país de fabricação (air.manufacturer_country_name) e contamos o número de acidentes (count(acc.index)). O resultado da contagem é renomeado como total_acc.
+
+A query realiza junções entre três tabelas:
+
+- gold_accidents_fact (acc): Tabela de fatos que contém os registros de acidentes.
+- gold_data_dim (d): Tabela de dimensões de datas, permitindo a filtragem dos dados por ano.
+- gold_aircraft_type_dim (air): Tabela de dimensões das aeronaves, permitindo obter o tipo e o país de fabricação das aeronaves a partir do ID da aeronave (aircraft_id).
+
+A cláusula WHERE filtra os acidentes para incluir apenas aqueles que ocorreram em 2023 e 2024. Os resultados são agrupados pelo tipo de aeronave e país de fabricação, permitindo a contagem do número total de acidentes para cada combinação.
+
+A query ordena os resultados pela contagem de acidentes (total_acc) em ordem decrescente e limita o resultado às top 5 aeronaves com o maior número de acidentes.
+
+Em resumo, a query atende à pergunta inicial ao:
+
+- Filtrar os dados de acidentes para os anos de 2023 e 2024.
+- Agrupar os dados pelo tipo de aeronave e país de fabricação.
+- Contar o número total de acidentes para cada combinação de tipo de aeronave e país de fabricação.
+- Ordenar os resultados pela contagem de acidentes em ordem decrescente.
+- Selecionar as top 5 aeronaves com o maior número de acidentes.
+
+Vemos que esta pergunta 4 ajuda a responder a pergunta anterior, confirmando que Cessna, Boeing, Ilyushin e Antonov são fabricantes das aeronaves mais acidentadas no período.
+
+5. Qual a fase de voo com mais acidentes por regiao?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0038f825-9b89-4e7f-a54a-3313a4856df5)
+
+A subconsulta (accidents_by_phase) seleciona o nome do país (c.country_name), a fase de voo (acc.phase) e conta o número de acidentes (COUNT(acc.index)) para cada combinação de país e fase de voo. Os resultados são agrupados pelo nome do país e pela fase de voo.
+
+A subconsulta (max_accidents_by_country) seleciona o nome do país (country_name) e o número máximo de acidentes (MAX(accident_count)) para cada país, agrupando os resultados pelo nome do país.
+
+A query final:
+
+ - Seleciona o nome do país (a.country_name), a fase de voo (a.phase) e o número de acidentes (a.accident_count).
+- Realiza uma junção entre accidents_by_phase e max_accidents_by_country para associar cada país com a fase de voo que tem o maior número de acidentes.
+- Ordena os resultados pelo nome do país.
+
+Em resumo, a query atende à pergunta inicial ao:
+
+- Contar o número de acidentes por fase de voo e por país.
+- Encontrar o número máximo de acidentes para cada país.
+- Associar cada país com a fase de voo que tem o maior número de acidentes.
+
+
+Esta query permite que o gestor interessado em acidentes aéreos possa verificar para uma região de interesse qual a fase de voo com mais acidentes. No caso do Oceano Atlântico, por exemplo, a fase com mais acidentes é "Em Rota" ("En Route"), o que faz sentido dado que nenhuma outra fase ocorrre - ou deveria ocorrer - em um oceano.
+
+6. Quantas vítimas fatais tivemos por ano?
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/9ff02d14-f2ab-4eb2-8ee7-c247bf0ba1fc)
+
+Selecionamos o ano (d.year) e a soma do total de vítimas fatais (sum(acc.other_fatalities + acc.nb_fatalities)). O resultado da soma é renomeado como total_fatal_victims.
+
+A query realiza uma junção entre duas tabelas:
+
+- gold_accidents_fact (acc): Tabela de fatos que contém os registros de acidentes, incluindo o número de vítimas fatais (other_fatalities e nb_fatalities).
+- gold_data_dim (d): Tabela de dimensões de datas, permitindo agrupar os dados por ano.
+
+Os resultados são agrupados pelo ano (d.year), permitindo calcular o total de vítimas fatais por ano.
+
+Em resumo, a query atende à pergunta inicial ao:
+
+- Selecionar o ano de ocorrência dos acidentes.
+- Calcular a soma do total de vítimas fatais para cada ano.
+- Agrupar os resultados por ano para obter o total anual de vítimas fatais.
+
+Vemos que 2023 teve mais vítimas fatais que 2024. Vale ressaltar que ainda estamos na metade do ano de 2024, porém se fizermos uma regra de 3 simples, temos 25% das vítimas de 2023 em 50% de 2024, logo uma projeção simples indica que 2024 terá perto de metade das vítimas de 2023.
+
+7. De quais países são as companhias aéreas mais fatais?
+
+Esta pergunta não pode ser respondida pelo presente trabalho
+
+
+
+### Discussão Geral
+
+O presente problema é muito interessante de ser analisado por entusiastas da aviação ou por órgãos do setor. As bases de dados coletadas podem ser enriquecidas com outras bases, como a dimensão de países, que poderia ser complementada com informações geográficas como área, PIB ou IDH das regiões. A modelagem do tipo estrela apresentou grande vantagem na análise do problema, permitindo consultas curtas com junções diretas.
+
+Ao analisar os resultados das queries SQL, algumas tendências e padrões emergem. Por exemplo, identificamos que os EUA e o Brasil estão entre as regiões com maior número de acidentes em 2023. Isso sugere uma correlação entre o tamanho do país, a intensidade do tráfego aéreo e a quantidade de acidentes. Adicionalmente, países em conflito, como Sudão e Rússia, apresentaram um número elevado de acidentes, indicando a influência de fatores externos como guerras.
+
+A idade média das aeronaves acidentadas em 2024, menor que 24 anos, sugere que a idade das aeronaves não é o principal fator determinante para acidentes. Isso aponta para a necessidade de investigar outros aspectos, como manutenção, treinamento de pilotos e condições climáticas - o que necessitaria o enriquecimento dos dados com outras bases complementares.
+
+A análise dos países de fabricação das aeronaves que mais se acidentaram revelou que os EUA, Ucrânia e Rússia dominam essa lista. Isso está alinhado com o fato de que esses países são grandes fabricantes de aeronaves, o que naturalmente aumenta a probabilidade de seus produtos estarem envolvidos em acidentes. As aeronaves fabricadas por Cessna, Boeing, Ilyushin e Antonov foram as mais acidentadas, o que também se alinha com a quantidade de aeronaves dessas marcas em operação globalmente.
+
+A fase de voo com mais acidentes variou por região. Isso pode orientar as medidas de segurança específicas para cada fase de voo, conforme a localização.
+
+Finalmente, a análise do número de vítimas fatais por ano destacou uma diminuição das fatalidades em 2024 em comparação com 2023. Embora esta tendência seja preliminar devido ao ano corrente ainda não estar completo, ela pode indicar uma melhoria nas condições de segurança ou nas respostas emergenciais.
+
+A última pergunta não pode ser respondida por falta de dados. Seria necessário incorporar uma base de dados que relacionasse as companhias aéreas com a base de dados de países. Essa pergunta seria interessante para averiguar se existe algum país ou região cujas companhias aéreas sejam mais suscetíveis a acidentes e investigarmos o porque isso ocorre ou como são as regulações dos órgãos competentes desses países.
+
+A partir dessas análises, podemos concluir que a modelagem e a abordagem adotada permitiram uma compreensão detalhada dos dados, ajudando a identificar áreas críticas e possíveis melhorias. Adicionalmente, essas descobertas podem servir de base para estudos futuros, políticas de segurança e estratégias de prevenção de acidentes, visando reduzir a ocorrência e a gravidade dos acidentes aéreos globalmente.
+
+Como pontos de melhoria, poderíamos complementar a análise com mais informações como as condições meteorológicas de cada acidente, além da criação de bases de dados para padronizar informações como as possíveis agências de investigação, fases de voo, natureza, nível de confiança e dano da aeronave. Isso aumentaria o número de dimensões do problema e de FKs na tabela fato, mas ajudaria na padronização e no enriquecimento de dados posterior com outras bases. Além disso, poderíamos enriquecer a base de aeroportos para incluir informações como porte e localização, para permitir análises mais ricas.
+
+## Autoavaliação
+
+O presente trabalho foi muito enriquecedor para o meu aprendizado. Nunca havia trabalhado com sistemas em núvem nem com a construção de um DW. Foi uma oportunidade muito importante para colocar em prática os conhecimentos teóricos adquiridos ao longo da disciplina. Neste projeto pude evidenciar a importância e facilidade de uma modelagem estrela para realização de consultas gerenciais que, com junções simples, permitiu responder as perguntas elencadas ao começo do projeto. 
+
+Como pontos de melhoria, poderia citar o enriquecimento com outras bases de dados de outras fontes para realizar análises cruzadas, como a correlação entre as áreas dos países e quantidade de acidentes citada anteriormente. Além disso, poderíamos enriquecer mais a dimensão de aeroportos que ficou sub-utilizada nesta análise. 
+
+Como maior dificuldade que tive, cito a extração dos dados via scraping e sua posterior limpeza, dados que os dados estavam muito sujos. Em cada camada foram colocadas seções para avaliar a quantidade de dados e isso levou a uma estratégia de tentativa e erro, com o código sendo adaptado à medida em que os testes não eram aprovados. Acredito que a automação desse processo seria o caso ideal, mas muito difícil de immplementar com estratégias tradicionais, com técnicas de IA podendo auxiliar nesse processo como no caso da identificação de nomes de países e posterior padronização - uma IA poderia ajudar a identificar que United States of America e USA são a mesma coisa e atualizar um dicionário automaticamente.
+
+Por fim, acredito que uma complementação do projeto poderia ser realizar a análise dos acidentes em uma faixa maior de período, podendo iniciar a partir do pós II Guerra Mundial, por exemplo. Isso ajudaria a evidenciar tendências históricas dos acidentes e como a aviação vem evoluindo em termos de segurança ao longo dos anos.
 
 
 
