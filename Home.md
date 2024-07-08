@@ -342,7 +342,7 @@ Depois chamamos a função process_data em cada um dos 3 arquivos CSV e verifica
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/d3a8da43-5ff0-4dfe-8ea9-f9639bbaea7f)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/24cfe985-3110-4f33-8a68-64b6f8acc367)
 
-#### Amostra dos Dados Bronze
+#### Amostra de dados Bronze
 
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_countries:
@@ -616,7 +616,7 @@ A seguir, vamos acompanhar cada uma das etapas desse pipeline.
 
 Antes disso, vamos apresentar o notebook shared_gold_functions, que define funções compartilhadas entre os notebooks dessa camada, em especial as funções de teste para garantir a qualidade dos dados
 
-#### Notebook Shared Gold Functions
+#### Notebook Shared Functions Gold
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b3697940-5187-4e88-967f-89b3c6ff5acf)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6e92be07-9905-4b88-845a-772852b96645)
@@ -948,7 +948,7 @@ _exemplos de qualidade baixa do dado na camada Bronze_
 
 Já na camada Gold o desafio da qualidade era garantir que as junções entre tabelas não removesse dados por alguma possível inconsistência ou então criasse linhas duplicadas. A criação de um aircraft_id, por exemplo, foi essencial para conseguir juntar as tabelas de acidentes e de aeronaves sem alterar a consistência dos dados originais. Sempre que possível, optou-se pela utilização de left joins para conseguir avaliar os dados sem remoção de registros, que poderia ser ocasionado por um join simples. Também foi realizada uma remoção de duplicatas nas tabelas silver ou em casos de uniões, como na etapa de construção da dimensão dos aeroportos. Buscou-se sempre avaliar a quantidade de registros resultantes após as junções, com os acidentes devendo sempre ficarem com 263 registros (quantidade original de acidentes).
 
-Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado na sessão de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
+Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado na seção de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
 
 ### Solução dos Problemas
 
