@@ -75,6 +75,11 @@ Nas imagens a seguir, podemos ver que os dados extraídos via scraping estão be
 
 _Captura de tela mostrando o arquivo accidents_data.csv_
 
+Abaixo, apresentamos uma captura de tela mostrando o código do webscraping:
+
+![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/5fbc03fb-0eb9-4e63-b7e5-9b9fd895adec)
+
+
 ## Modelagem de Dados e do Problema e Catalogo de Dados por Camada
 Uma vez apresentado o problema e os arquivos de origem, vamos falar um pouco sobre a modelagem.
 
