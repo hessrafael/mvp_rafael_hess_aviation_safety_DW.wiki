@@ -1170,7 +1170,7 @@ A última pergunta não pode ser respondida por falta de dados. Seria necessári
 
 A partir dessas análises, podemos concluir que a modelagem e a abordagem adotada permitiram uma compreensão detalhada dos dados, ajudando a identificar áreas críticas e possíveis melhorias. Adicionalmente, essas descobertas podem servir de base para estudos futuros, políticas de segurança e estratégias de prevenção de acidentes, visando reduzir a ocorrência e a gravidade dos acidentes aéreos globalmente.
 
-Como pontos de melhoria, poderíamos complementar a análise com mais informações como as condições meteorológicas de cada acidente, além da criação de bases de dados para padronizar informações como as possíveis agências de investigação, fases de voo, natureza, nível de confiança e dano da aeronave. Isso aumentaria o número de dimensões do problema e de FKs na tabela fato, mas ajudaria na padronização e no enriquecimento de dados posterior com outras bases. Além disso, poderíamos enriquecer a base de aeroportos para incluir informações como porte e localização, para permitir análises mais ricas.
+Como pontos de melhoria, poderíamos complementar a análise com mais informações como as condições meteorológicas de cada acidente, além da criação de bases de dados de referência para padronizar informações como as possíveis agências de investigação, fases de voo, natureza, nível de confiança e dano da aeronave. Isso aumentaria o número de dimensões do problema e de FKs na tabela fato, mas ajudaria na padronização e no enriquecimento de dados posterior com outras bases. Além disso, poderíamos enriquecer a base de aeroportos para incluir informações como porte e localização, para permitir análises mais ricas.
 
 ## Autoavaliação
 
