@@ -342,6 +342,7 @@ Depois chamamos a função process_data em cada um dos 3 arquivos CSV e verifica
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/d3a8da43-5ff0-4dfe-8ea9-f9639bbaea7f)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/24cfe985-3110-4f33-8a68-64b6f8acc367)
 
+#### Amostra dos Dados Bronze
 
 
 Na interface do Databricks podemos ver uma amostra dos dados de bronze_countries:
@@ -361,9 +362,14 @@ A camada Silver é responsável por ler os dados da bronze_database e sanitiza-l
 
 Antes dos notebooks de transformação, vamos apresentar o shared_silver_functions, para mostrar as funções compartilhadas entre a camada silver, em especial as que realizam os testes de qualidade de dados
 
+#### Notebook Shared Functions Silver
+
+
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/4ae5300c-8057-4d7d-b186-4bedb9c2a327)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/3e5a4de0-2ce2-42ef-a3b2-2797eeabba24)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/c2fd5077-ecb5-4082-bb86-767b6a5eed6d)
+
+#### Construindo tabela silver_countries
 
 Apresentadas as funções commpartilhadas, vamos para o primeiro notebook, clean_bronze_data_countries, cujo objetivo é limpar a tabela bronze_countries.
 
@@ -387,6 +393,8 @@ Esta é uma etapa importante e repetida em cada um dos notebooks em todos as cam
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/36a2c222-f664-4cb9-990f-2fbabcb94fd1)
+
+#### Construindo tabela silver_aircrafts
 
 Depois temos o notebook clean_bronze_data_aircrafts, onde realizamos a limpeza de bronze_aircrafts
 
@@ -423,6 +431,8 @@ Esta é uma etapa importante e repetida em cada um dos notebooks em todos as cam
 Finalizado o processamento e com a qualidade dos dados atestada, é hora de registrar os dados no banco silver, em nova tabela
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/cfd11b7a-2525-4064-90e7-09bb546814b1)
+
+#### Construindo tabela silver_accidents
 
 O último notebook da camada Silver é o clean_bronze_data_accidents, onde realizamos a limpeza de bronze_accidents
 
@@ -572,6 +582,9 @@ Finalizado o processamento e com a qualidade dos dados atestada, é hora de regi
 
 Com isto, finalizamos os processamentos da camada Silver
 
+#### Amostra de dados Silver
+
+
 Na interface do Databricks podemos ver uma amostra dos dados de silver_countries:
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6d3e5793-7c93-49b5-864c-2f9069a44bf4)
@@ -603,7 +616,7 @@ A seguir, vamos acompanhar cada uma das etapas desse pipeline.
 
 Antes disso, vamos apresentar o notebook shared_gold_functions, que define funções compartilhadas entre os notebooks dessa camada, em especial as funções de teste para garantir a qualidade dos dados
 
-#### Notebook Shared Gold
+#### Notebook Shared Gold Functions
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/b3697940-5187-4e88-967f-89b3c6ff5acf)
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/6e92be07-9905-4b88-845a-772852b96645)
@@ -883,6 +896,9 @@ Finalizado o processamento e com a qualidade dos dados atestada, é hora de regi
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/87eb9692-269e-428d-be86-efeb526fca24)
 
 Com isto, finalizamos os processamentos da camada Gold
+
+#### Amostra de dados Gold
+
 
 Na interface do Databricks podemos ver uma amostra dos dados de gold_date_dim:
 
