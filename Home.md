@@ -20,7 +20,7 @@ O objetivo deste projeto era conseguir realizar análises sobre os acidentes aé
 
 ## Coleta
 
-Para conseguir responder as perguntas-objetivo do nosso trabalho, o primeiro passo era conseguir acesso ao um dataset sobre acidentes aéreos. Para isso, utilizou-se os dados presentes no site https://asn.flightsafety.org/ (Aviation Safety Network).
+Para conseguir responder às perguntas-objetivo do nosso trabalho, o primeiro passo era conseguir acesso a um dataset sobre acidentes aéreos. Para isso, utilizou-se os dados presentes no site https://asn.flightsafety.org/ (Aviation Safety Network).
 
 Foi desenvolvido um scraper (presente no arquivo accidents_scraper.py) para extrair 3 arquivos CSV, explicados a seguir:
 
@@ -48,7 +48,7 @@ Trazendo as seguintes informações sobre os acidentes aéreos:
 * "Nature:" - A natureza do voo
 * "Departure airport:" - O aeroporto de partida
 * "Destination airport:" - O aeroporto de destino
-* "Investigating agency:" - A agencia encarregada pela investigação
+* "Investigating agency:" - A agência encarregada pela investigação
 * "Confidence Rating:" - O índice de confiança das informações
 
 ### Arquivo **countries_data.csv**
@@ -67,7 +67,7 @@ Este arquivo traz informações sobre as aeronaves de todo o mundo. Cada aeronav
 
 Os CSVs foram construídos e salvos na nuvem em um drive público presente em [Arquivos CSV](https://drive.google.com/drive/folders/1oI54T9iTgmrHUMdUjaBo9SPe1VtoVbfS?usp=drive_link).
 
-É a partir deste link que o pipeline de dados recupera os arquivos para processamento na nuvem.
+É a partir destes links que o pipeline de dados recupera os arquivos para processamento na nuvem.
 
 Nas imagens a seguir, podemos ver que os dados extraídos via scraping estão bem "sujos", o que é esperado dado que eles não são oriundos de uma base de dados e sim de uma página web.
 
@@ -75,7 +75,7 @@ Nas imagens a seguir, podemos ver que os dados extraídos via scraping estão be
 
 _Captura de tela mostrando o arquivo accidents_data.csv_
 
-Abaixo, apresentamos uma captura de tela mostrando o código do webscraping:
+Abaixo, apresentamos uma captura de tela mostrando uma parte do código do webscraping:
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/5fbc03fb-0eb9-4e63-b7e5-9b9fd895adec)
 
@@ -200,9 +200,9 @@ Tabela destinada a armazenar informações sobre os acidentes aéreos
 | cycles                   | int       | O número de voos da aeronave    |0||
 | other_fatalities         | int       | O número de vítimas que não estavam na aeronave    |0||
 | aircraft_damage          | string    | O dano ocorrido na aeronave    |||
-| category                 | string    | A categoria do acidente    |||
+| category                 | string    | A categoria do acidente, entre Accident, Incident, OT, Serious incident    |||
 | approx_location          | string    | O local aproximado onde ocorreu o acidente    |||
-| phase                    | string    | A fase de voo quando ocorreu o acidente    |||
+| phase                    | string    | A fase de voo quando ocorreu o acidente, entre Unknown, Taxi, Take off, Standing, Manoeuvring (airshow, firefighting, ag.ops.), Pushback / towing, Landing, Initial climb, En route, Approach    |||
 | nature                   | string    | A natureza do voo    |||
 | departure_airport        | string    | O nome do aeroporto de partida    |||
 | destination_airport      | string    | O nome do aeroporto de chegada    |||
@@ -301,9 +301,9 @@ Tabela para armazenar as informações dos acidentes
 | index                    | int       | Valor único por acidente aéreo na base    |||
 | other_fatalities         | int       | O número de vítimas que não estavam na aeronave    |0||
 | aircraft_damage          | string    | O dano ocorrido na aeronave no acidente    |||
-| category                 | string    | A categoria do acidente    |||
+| category                 | string    | A categoria do acidente, entre Accident, Incident, OT, Serious incident    |||
 | approx_location          | string    | A localização aproximada de onde ocorreu o acidente    |||
-| phase                    | string    | A fase de voo quando ocorreu o acidente    |||
+| phase                    | string    | A fase de voo quando ocorreu o acidente, entre Unknown, Taxi, Take off, Standing, Manoeuvring (airshow, firefighting, ag.ops.), Pushback / towing, Landing, Initial climb, En route, Approach    |||
 | nature                   | string    | A natureza do voo    |||
 | departure_airport_ICAO   | string    | Codigo ICAO do aeroporto de origem - FK apontando para a tabela gold_airport_dim      |||
 | departure_airport_IATA   | string    | Codigo IATA do aeroporto de origem - FK apontando para a tabela gold_airport_dim      |||
@@ -980,7 +980,7 @@ Antes de passar às respostas, vamos discorrer um pouco sobre a qualidade dos da
 
 ### Qualidade dos Dados
 
-O presente projeto teve seus dados extraídos via scraping do site da Aviation Safety Network, ou seja, os dados não vieram de uma base de dados organizada e estavam com algum grau de "sujeira". Devido a isso, foi essencial a separação na estrutura de 3 cadamas da arquitetura medalhão para que pudessemos limpar os dados recebidos e transforma-los em um formato que permitisse realizar as consultas de negócio (i.e responder as perguntas) de forma simples. Além disso, a padronização em um formato permite que os dados extraídos possam ser complementados futuramente por dados provenientes de outras fontes.
+O presente projeto teve seus dados extraídos via scraping do site da Aviation Safety Network, ou seja, os dados não vieram de uma base de dados organizada e estavam com algum grau de "sujeira". Devido a isso, foi essencial a separação na estrutura de 3 cadamas da arquitetura medalhão para que pudessemos limpar os dados recebidos e transforma-los em um formato que permitisse realizar as consultas de negócio (i.e responder às perguntas) de forma simples. Além disso, a padronização em um formato permite que os dados extraídos possam ser complementados futuramente por dados provenientes de outras fontes.
 
 Em cada uma das camadas, tivemos que realizar tratamento para melhorar a qualidade dos dados, inclusive na Camada Bronze. Nesta primeira camada, apesar de salvarmos os dados crus ("raw"), tivemos que realizar o tratamento nos nomes dos atributos, pois esses incluíam caracteres não permitidos pelo banco de dados, como a barra "/".
 
@@ -992,11 +992,11 @@ Na camada Silver, realizamos a maior limpeza do projeto. Nesta camada tivemos qu
 
 _exemplos de qualidade baixa do dado na camada Bronze_
 
-Já na camada Gold o desafio da qualidade era garantir que as junções entre tabelas não removesse dados por alguma possível inconsistência ou então criasse linhas duplicadas. A criação de um aircraft_id, por exemplo, foi essencial para conseguir juntar as tabelas de acidentes e de aeronaves sem alterar a consistência dos dados originais. Sempre que possível, optou-se pela utilização de left joins para conseguir avaliar os dados sem remoção de registros, que poderia ser ocasionado por um join simples. Também foi realizada uma remoção de duplicatas nas tabelas silver ou em casos de uniões, como na etapa de construção da dimensão dos aeroportos. Buscou-se sempre avaliar a quantidade de registros resultantes após as junções, com os acidentes devendo sempre ficarem com 263 registros (quantidade original de acidentes).
+Já na camada Gold o desafio da qualidade era garantir que as junções entre tabelas não removessem dados por alguma possível inconsistência ou então criasse linhas duplicadas. A criação de um aircraft_id, por exemplo, foi essencial para conseguir juntar as tabelas de acidentes e de aeronaves sem alterar a consistência dos dados originais. Sempre que possível, optou-se pela utilização de left joins para conseguir avaliar os dados sem remoção de registros, que poderia ser ocasionado por um join simples. Também foi realizada uma remoção de duplicatas nas tabelas silver ou em casos de uniões, como na etapa de construção da dimensão dos aeroportos. Buscou-se sempre avaliar a quantidade de registros resultantes após as junções, com os acidentes devendo sempre ficarem com 263 registros (quantidade original de acidentes).
 
 Para conseguir garantir a consistência dos dados em cada uma das camadas, foi essencial a criação de uma etapa de Qualidade de Dados ao final de cada um dos notebooks (conforme apresentado em detalhes na seção de Carga e Processamento). Nestas etapas, buscou-se avaliar semanticamente se os dados faziam sentido com base no conhecimento de um especialista ou do senso comum - como verificar se uma aeronave teria sido fabricada antes de 1903 ou se um acidente ocorreu depois da data de execução do notebook. Para isso, foram criadas funções de uso compartilhado em cada uma das camadas (shared_silver_functions e shared_gold_functions) destinadas especialmente para os testes. Como estes eram realizados ao final de cada notebooks em ambas as camadas finais, o processo de identificação de posssíveis problemas de qualidade era antecipado, isolado e mais fácil de resolver.
 
-De maneira geral, a maior parte dos processamentos nas camadas ocorreu para garantir a qualidade de dados no teste final de cada notebooks. As transformações mais comuns foram a eliminação de espaços antes e depois de textos e de caracteres "lixo" como traços ("-"). A extração de códigos (como os IATA e ICAO dos aeroportos), nomes de países e dias de semana também exigiu um trabalho e uma aferição da qualidade da transformação ao final via testes de qualidade. As transformações mais trabalhosas envolveram a coluna "time" dos acidentes, pois está não estava em um formato padronizado. A utilização das tabelas com as informações sobre países e aeronaves também auxiliou na melhoria da qualidade de dados, de modo que seus "codes" e "ids" serviam serviam como tabelas de referência para dados oriundos da tabela de acidentes.
+De maneira geral, a maior parte dos processamentos nas camadas ocorreu para garantir a qualidade de dados no teste final de cada notebooks. As transformações mais comuns foram a eliminação de espaços antes e depois de textos e de caracteres "lixo", como traços ("-"). A extração de códigos (como os IATA e ICAO dos aeroportos), nomes de países e dias de semana também exigiu um trabalho e uma aferição da qualidade da transformação ao final via testes de qualidade. As transformações mais trabalhosas envolveram a coluna "time" dos acidentes, pois esta não estava em um formato padronizado. A utilização das tabelas com as informações sobre países e aeronaves também auxiliou na melhoria da qualidade de dados, de modo que seus "codes" e "ids" serviam serviam como tabelas de referência para dados oriundos da tabela de acidentes.
 
 ### Solução dos Problemas
 
@@ -1102,7 +1102,7 @@ Em resumo, a query atende à pergunta inicial ao:
 
 Vemos que esta pergunta 4 ajuda a responder a pergunta anterior, confirmando que Cessna, Boeing, Ilyushin e Antonov são fabricantes das aeronaves mais acidentadas no período.
 
-5. Qual a fase de voo com mais acidentes por regiao?
+5. Qual a fase de voo com mais acidentes por região?
 
 ![image](https://github.com/hessrafael/mvp_rafael_hess_aviation_safety_DW/assets/46797053/0038f825-9b89-4e7f-a54a-3313a4856df5)
 
@@ -1174,7 +1174,7 @@ Como pontos de melhoria, poderíamos complementar a análise com mais informaç�
 
 ## Autoavaliação
 
-O presente trabalho foi muito enriquecedor para o meu aprendizado. Nunca havia trabalhado com sistemas em núvem nem com a construção de um DW. Foi uma oportunidade muito importante para colocar em prática os conhecimentos teóricos adquiridos ao longo da disciplina. Neste projeto pude evidenciar a importância e facilidade de uma modelagem estrela para realização de consultas gerenciais que, com junções simples, permitiu responder as perguntas elencadas ao começo do projeto. 
+O presente trabalho foi muito enriquecedor para o meu aprendizado. Nunca havia trabalhado com sistemas em nuvem nem com a construção de um DW. Foi uma oportunidade muito importante para colocar em prática os conhecimentos teóricos adquiridos ao longo da disciplina. Neste projeto pude evidenciar a importância e facilidade de uma modelagem estrela para realização de consultas gerenciais que, com junções simples, permitiu responder as perguntas elencadas ao começo do projeto. 
 
 Como pontos de melhoria, poderia citar o enriquecimento com outras bases de dados de outras fontes para realizar análises cruzadas, como a correlação entre as áreas dos países e quantidade de acidentes citada anteriormente. Além disso, poderíamos enriquecer mais a dimensão de aeroportos que ficou sub-utilizada nesta análise. 
 
