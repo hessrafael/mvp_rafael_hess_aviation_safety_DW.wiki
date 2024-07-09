@@ -10,7 +10,7 @@ Os dados escolhidos para análise foram extraídos da Aviation Safety Network, u
 
 O objetivo deste projeto era conseguir realizar análises sobre os acidentes aéreos ocorridos no mundo todo entre 2023 e 2024. Dentre as perguntas que queremos responder, temos as seguintes:
 
-* Qual as top 5 regiões com maior quantidade de acidentes em 2023?
+* Quais as top 5 regiões com maior quantidade de acidentes em 2023?
 * Qual a idade média das aeronaves que se acidentaram em 2024?
 * Em quais países são fabricadas as aeronaves que mais se acidentaram em 2023 e 2024?
 * Quais são as aeronaves que mais se acidentaram em 2023 e 2024?
